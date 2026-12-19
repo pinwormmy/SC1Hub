@@ -28,6 +28,7 @@ PRE_START_SQL=(
   20260901_drop_member_reset_token.sql
   20261013_add_post_mod_date.sql
   20261121_create_build_timer_feedback.sql
+  20261219_create_tool_results.sql
 )
 # Applied only while Tomcat is stopped: the running release may still query these tables.
 STOPPED_SQL=(

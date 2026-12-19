@@ -333,6 +333,13 @@ function finish() {
     const wrong = questions.filter((q, i) => answers[i] !== 0);
     const weakest = scores.indexOf(Math.min(...scores));
     const practice = wrong.find(q => q.area === weakest);
+    const [nextUrl, nextLabel] = [
+        ['challenge', '7일 빌드 연습 시작하기'],
+        [practice?.build === 'pvz-forge-double-vs-9pool' ? 'wall-in' : 'scout', practice?.build === 'pvz-forge-double-vs-9pool'
+            ? '맵별 심시티 사진 보기' : '정찰 단서로 빌드 판독하기'],
+        ['replay', '리플레이로 내 멀티 타이밍 확인하기'],
+        ['gear', '프로게이머 장비와 감도 비교하기']
+    ][weakest];
     display(`<div class="st-result">
             <div class="st-grade">${grade(score)}</div>
             <div><div class="st-label">SC1HUB &nbsp; / &nbsp; ${score}점</div>
@@ -355,6 +362,8 @@ function finish() {
         ${practice ? `<p>${practice.reason}</p><a target="_blank" rel="noopener" href="/build-timer?build=${practice.build}">이 빌드로 타이머 연습 ↗</a>` :
             `<p>${records[0].score < records[1].score ? '표적 중앙을 보고 한 번씩만 눌러 정확도부터 올려 보세요.' : '공격 A, 정지 S, 위치 사수 H, 순찰 P를 번갈아 눌러 보세요.'}</p>
             <a target="_blank" rel="noopener" href="/keyboard-test">키보드 입력 점검 ↗</a>`}
+        <p>${score < 100 ? `<a href="/tools/${nextUrl}">${nextLabel} →</a>　` : ''}
+            <a href="/tools/daily-quiz">오늘의 스타 퀴즈 풀기 →</a></p>
         <h3>퀴즈 복습 · ${questions.length - wrong.length}/${questions.length} 정답</h3>
         ${questions.map((q, i) => `<details><summary><b class="${answers[i] ? 'st-wrong' : 'st-right'}">${answers[i] ? '오답' : '정답'}</b> ${i + 1}. ${q.title}</summary>
             ${q.map ? minimap() : ''}

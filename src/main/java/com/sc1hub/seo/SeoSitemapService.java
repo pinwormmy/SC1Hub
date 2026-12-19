@@ -4,6 +4,9 @@ import com.sc1hub.board.dto.BoardDTO;
 import com.sc1hub.board.dto.BoardListDTO;
 import com.sc1hub.board.service.BoardService;
 import com.sc1hub.board.support.BoardTitleNormalizer;
+import com.sc1hub.tools.ToolCatalog;
+import com.sc1hub.tools.ToolTopics;
+import com.sc1hub.tools.service.WallCatalog;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -79,6 +82,16 @@ public class SeoSitemapService {
         seenUrls.add(buildTimerUrl);
         seenUrls.add(keyboardTestUrl);
         seenUrls.add(skillTestUrl);
+        String toolsUrl = SeoUrlPolicy.CANONICAL_ORIGIN + "/tools";
+        List<String> toolUrls = new ArrayList<>();
+        toolUrls.add(toolsUrl);
+        for (var tool : ToolCatalog.TOOLS) {
+            String url = toolsUrl + "/" + tool.slug();
+            toolUrls.add(url);
+            ToolTopics.forTool(tool.slug()).forEach(topic -> toolUrls.add(url + "/" + topic.slug()));
+        }
+        WallCatalog.maps().forEach(layout -> toolUrls.add(toolsUrl + "/wall-in/" + layout.id()));
+        seenUrls.addAll(toolUrls);
 
         List<BoardListDTO> boards = boardService.getBoardList();
         if (boards == null) {
@@ -95,12 +108,13 @@ public class SeoSitemapService {
             }
         }
 
-        List<SitemapEntry> entries = new ArrayList<>(boardEntries.size() + 4);
+        List<SitemapEntry> entries = new ArrayList<>(boardEntries.size() + 5 + toolUrls.size());
         entries.add(new SitemapEntry(homeUrl, latest));
         entries.add(new SitemapEntry(guidelinesUrl, null));
         entries.add(new SitemapEntry(buildTimerUrl, null));
         entries.add(new SitemapEntry(keyboardTestUrl, null));
         entries.add(new SitemapEntry(skillTestUrl, null));
+        toolUrls.forEach(url -> entries.add(new SitemapEntry(url, null)));
         entries.addAll(boardEntries);
         return new BuildResult(render(entries), hadError);
     }

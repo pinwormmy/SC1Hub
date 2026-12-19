@@ -108,6 +108,7 @@ public class PublicWriteSecurityInterceptor implements HandlerInterceptor {
         boolean feedback = path.equals("/api/build-timer/feedback");
         boolean upload = path.equals("/imageUpload");
         boolean contentWrite = boardWrite || path.startsWith("/api/chat/")
+                || path.equals("/api/tools/quiz/answer") || path.startsWith("/api/tools/asl/")
                 || feedback || path.equals("/imageUpload") || signup || path.equals("/submitModifyMyInfo");
 
         String restriction = moderationService.checkRestricted(memberId, ipTrusted ? ip : null);

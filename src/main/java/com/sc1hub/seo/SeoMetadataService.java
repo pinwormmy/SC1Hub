@@ -55,6 +55,18 @@ public class SeoMetadataService {
                 buildWebPageStructuredData(title, truncateMeta(description), canonical));
     }
 
+    public void applyToolBreadcrumb(Model model, String slug, String name, String detailName, HttpServletRequest request) {
+        String base = SeoUrlPolicy.CANONICAL_ORIGIN + "/tools";
+        List<Map<String, Object>> items = new ArrayList<>();
+        items.add(breadcrumbItem(1, "홈", SeoUrlPolicy.CANONICAL_ORIGIN + "/"));
+        items.add(breadcrumbItem(2, "스타1 도구 모음", base));
+        items.add(breadcrumbItem(3, name, base + "/" + slug));
+        if (detailName != null) {
+            items.add(breadcrumbItem(4, detailName, canonicalFrom(request)));
+        }
+        setBreadcrumb(model, items);
+    }
+
     public void applyBoardList(Model model, HttpServletRequest request, String koreanTitle, PageDTO page) {
         String normalizedTitle = defaultIfBlank(koreanTitle, "스타크래프트1 공략 게시판");
         String pageSuffix = paginationSuffix(page);
@@ -91,6 +103,10 @@ public class SeoMetadataService {
         if (postUrl != null) {
             items.add(breadcrumbItem(3, postTitle, postUrl));
         }
+        setBreadcrumb(model, items);
+    }
+
+    private void setBreadcrumb(Model model, List<Map<String, Object>> items) {
         Map<String, Object> root = contextRoot();
         root.put("@type", "BreadcrumbList");
         root.put("itemListElement", items);

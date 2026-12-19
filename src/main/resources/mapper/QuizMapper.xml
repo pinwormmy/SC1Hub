@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sc1hub.tools.mapper.QuizMapper">
+    <!-- Make duplicate submissions idempotent even across concurrent sessions. -->
+    <insert id="record">
+        insert into daily_quiz_result (member_id, play_day, choice, points)
+        values (#{id}, #{day}, #{choice}, #{points})
+        on duplicate key update choice = choice
+    </insert>
+
+    <select id="choice" resultType="java.lang.Integer">
+        select choice from daily_quiz_result where member_id = #{id} and play_day = #{day}
+    </select>
+
+    <select id="leaders" resultType="com.sc1hub.tools.dto.QuizRankDTO">
+        select m.nickname, sum(r.points) as points, count(*) as attempts
+        from daily_quiz_result r join member m on m.id = r.member_id
+        where r.play_day &gt;= #{start} and r.play_day &lt; #{end} and m.grade &gt; 0
+        group by r.member_id, m.nickname
+        order by points desc, attempts asc, m.nickname
+        limit 20
+    </select>
+</mapper>

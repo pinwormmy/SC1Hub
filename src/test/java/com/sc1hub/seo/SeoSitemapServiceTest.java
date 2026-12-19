@@ -3,6 +3,9 @@ package com.sc1hub.seo;
 import com.sc1hub.board.dto.BoardDTO;
 import com.sc1hub.board.dto.BoardListDTO;
 import com.sc1hub.board.service.BoardService;
+import com.sc1hub.tools.ToolCatalog;
+import com.sc1hub.tools.ToolTopics;
+import com.sc1hub.tools.service.WallCatalog;
 import org.junit.jupiter.api.Test;
 
 import java.time.Clock;
@@ -48,6 +51,17 @@ class SeoSitemapServiceTest {
         assertTrue(first.contains("<loc>https://sc1hub.com/build-timer</loc>\n  </url>"));
         assertTrue(first.contains("<loc>https://sc1hub.com/keyboard-test</loc>\n  </url>"));
         assertTrue(first.contains("<loc>https://sc1hub.com/skill-test</loc>\n  </url>"));
+        assertTrue(first.contains("<loc>https://sc1hub.com/tools</loc>"));
+        for (var tool : ToolCatalog.TOOLS) {
+            String base = "<loc>https://sc1hub.com/tools/" + tool.slug();
+            assertTrue(first.contains(base + "</loc>"));
+            for (var topic : ToolTopics.forTool(tool.slug())) {
+                assertTrue(first.contains(base + "/" + topic.slug() + "</loc>"));
+            }
+        }
+        for (var layout : WallCatalog.maps()) {
+            assertTrue(first.contains("<loc>https://sc1hub.com/tools/wall-in/" + layout.id() + "</loc>"));
+        }
         assertFalse(first.contains("/login"));
         assertTrue(first == second);
         verify(boardService, times(1)).getBoardList();

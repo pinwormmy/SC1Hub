@@ -60,6 +60,7 @@
      만들었고, 모바일에서는 스크롤이 멈출 때마다 뷰포트 안 링크를 프리렌더해 더 심했다.
      터치 기기에는 규칙 자체를 넣지 않는다(뷰포트 기반 프리페치가 스크롤마다 발화).
      규칙은 아래 인라인 스크립트(installSpeculationRules)가 조건부로 삽입한다. --%>
+<c:if test="${localOnlyTool ne true}">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-EHFD4FX3KD"></script>
 <script>
 window.dataLayer = window.dataLayer || [];
@@ -67,6 +68,7 @@ function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
 gtag('config', 'G-EHFD4FX3KD');
 </script>
+</c:if>
 <link rel="stylesheet" href="/css/sc1hub-layout.css?v=${applicationScope.assetVersion}">
 <link rel="stylesheet" href="/css/style.css?v=${applicationScope.assetVersion}">
 <link rel="stylesheet" href="/css/sc1hub-theme.css?v=${applicationScope.assetVersion}">
@@ -196,6 +198,7 @@ gtag('config', 'G-EHFD4FX3KD');
         }
     };
     // 브라우저가 자체 프리렌더한 문서라면 화면에 보이기 전에는 광고를 요청하지 않는다.
+    if (${localOnlyTool eq true}) return;
     if (document.prerendering) {
         document.addEventListener('prerenderingchange', scheduleAdsenseAfterLoad, { once: true });
     } else {

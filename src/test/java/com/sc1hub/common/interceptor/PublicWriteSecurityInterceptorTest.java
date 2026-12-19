@@ -108,6 +108,7 @@ class PublicWriteSecurityInterceptorTest {
     void containmentBlocksGuestAndMemberWritesButKeepsReadsAndLogin() throws Exception {
         var guard = guard(false, false);
         for (String path : new String[]{"/api/chat/messages", "/api/build-timer/feedback",
+                "/api/tools/quiz/answer", "/api/tools/asl/predict/1", "/api/tools/asl/poll",
                 "/boards/funboard/submitPost", "/boards/tipboard/addComment", "/imageUpload",
                 "/submitSignUp", "/submitModifyMyInfo"}) {
             var request = sitePost(path);
@@ -121,6 +122,7 @@ class PublicWriteSecurityInterceptorTest {
             assertTrue(guard.preHandle(new MockHttpServletRequest("GET", path), new MockHttpServletResponse(), null));
         }
         assertTrue(guard.preHandle(sitePost("/submitLogin"), new MockHttpServletResponse(), null));
+        assertTrue(guard.preHandle(sitePost("/api/tools/quiz/check"), new MockHttpServletResponse(), null));
         assertTrue(guard.preHandle(new MockHttpServletRequest("POST", "/boards/funboard/showCommentList"), new MockHttpServletResponse(), null));
     }
 

@@ -5,6 +5,9 @@ import com.sc1hub.buildtimer.controller.BuildTimerFeedbackController;
 import com.sc1hub.member.dto.MemberDTO;
 import com.sc1hub.member.mapper.MemberMapper;
 import com.sc1hub.member.service.MemberSessionRegistry;
+import com.sc1hub.tools.service.QuizService;
+import com.sc1hub.tools.service.AslService;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.junit.jupiter.api.Test;
 import org.mybatis.spring.boot.autoconfigure.MybatisProperties;
@@ -26,9 +29,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -83,6 +88,117 @@ class PlatformContextIntegrationTest {
 
     @Autowired
     private MemberSessionRegistry sessionRegistry;
+
+    @Autowired
+    private QuizService quizService;
+
+    @Autowired
+    private AslService asl;
+
+    @Autowired
+    private javax.sql.DataSource dataSource;
+
+    @Test
+    void aslScheduleAndResultsRequireAnAdministrator() throws Exception {
+        var member = new MemberDTO();
+        member.setId("regular");
+        member.setGrade(1);
+        for (String suffix : new String[]{"", "/1/result", "/1/cancel"}) {
+            String path = "/api/admin/tools/asl/fixtures" + suffix;
+            mockMvc.perform(post(path).header("Origin", "http://localhost")).andExpect(status().isForbidden());
+            mockMvc.perform(post(path).header("Origin", "http://localhost").sessionAttr("member", member))
+                    .andExpect(status().isForbidden());
+        }
+    }
+
+    @Test
+    @Transactional
+    @Sql(statements = {MEMBER_TABLE})
+    @Sql("/sql/20261219_create_tool_results.sql")
+    void aslScoresOnlyFinishedGamesAndNeverExposesAnotherMembersVote() {
+        var jdbc = new JdbcTemplate(dataSource);
+        jdbc.update("insert into member (id,nickname,grade) values ('picker','one',1),('picker2','two',1)");
+        var poll = new AslService.Poll("t", "유영진");
+        asl.vote("picker", new AslService.Poll("p", "도재욱"));
+        asl.vote("picker", poll);
+        var mine = asl.overview("picker");
+        assertEquals(poll, mine.myPoll());
+        assertEquals(1, mine.races().size());
+        assertEquals("t", mine.races().get(0).getLabel());
+        assertEquals(1, mine.popularity().get(0).getVotes());
+        assertNull(asl.overview(null).myPoll());
+        var closing = mine.now().plusDays(1).withSecond(0).withNano(0);
+        asl.schedule(new AslService.Fixture("연습", "가", "나", 5, closing, "https://ch.sooplive.co.kr/afstar1"));
+        long id = asl.overview(null).fixtures().get(0).getId();
+        asl.predict("picker", id, "0-3");
+        asl.predict("picker", id, "3-1");
+        asl.predict("picker2", id, "3-0");
+        var before = asl.overview("picker");
+        assertEquals(2, before.scores().size());
+        assertEquals(1, before.fixtures().get(0).getScoreB());
+        assertNull(asl.overview(null).fixtures().get(0).getScoreA());
+        assertTrue(before.leaders().isEmpty());
+        jdbc.update("update asl_fixture set close_at = ? where id = ?", closing.minusDays(2), id);
+        asl.recordResult(id, "3-1");
+        var ranked = asl.overview(null).leaders();
+        assertEquals(2, ranked.size());
+        assertEquals("one", ranked.get(0).getNickname());
+        assertEquals(1, ranked.get(0).getExact());
+        assertEquals(0, ranked.get(1).getExact());
+        assertEquals(1, ranked.get(1).getCorrect());
+        asl.recordResult(id, "2-3");
+        assertEquals(0, asl.overview(null).leaders().get(0).getCorrect());
+        asl.cancel(id);
+        assertTrue(asl.overview(null).leaders().isEmpty());
+        memberMapper.deleteMember("picker");
+        assertTrue(asl.overview(null).races().isEmpty());
+        assertThrows(IllegalArgumentException.class, () -> asl.predict("picker2", id, "3-0"));
+    }
+
+    @Test
+    @Transactional
+    @Sql(statements = {MEMBER_TABLE, "insert into member (id, nickname, grade) values ('quizapi','apiplayer',1)"})
+    @Sql("/sql/20261219_create_tool_results.sql")
+    void quizShowsGuideOnlyAfterAnswerAndReturnsItForTheSameAccount() throws Exception {
+        var today = quizService.today(null);
+        var result = quizService.check(today.day(), 1);
+        var member = new MemberDTO();
+        member.setId("quizapi");
+        member.setGrade(1);
+        mockMvc.perform(get("/api/tools/quiz")).andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", containsString("no-store")))
+                .andExpect(jsonPath("$.correct").doesNotExist()).andExpect(jsonPath("$.guide").doesNotExist());
+        String body = "{\"day\":\"" + today.day() + "\",\"choice\":1,\"ranked\":%s}";
+        mockMvc.perform(post("/api/tools/quiz/check").header("Origin", "http://localhost")
+                        .contentType("application/json").content(body.formatted(false)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.guide").value(result.guide()))
+                .andExpect(jsonPath("$.ranked").value(false));
+        mockMvc.perform(post("/api/tools/quiz/answer").header("Origin", "http://localhost")
+                        .sessionAttr("member", member).contentType("application/json").content(body.formatted(true)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.guide").value(result.guide()))
+                .andExpect(jsonPath("$.ranked").value(true));
+        mockMvc.perform(get("/api/tools/quiz").sessionAttr("member", member))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.played.guide").value(result.guide()));
+        mockMvc.perform(get("/api/tools/quiz")).andExpect(status().isOk()).andExpect(jsonPath("$.played").doesNotExist());
+    }
+
+    @Test
+    @Transactional
+    @Sql(statements = {MEMBER_TABLE, "insert into member (id, pw, nickname, grade) values ('quiztest', 'unused', 'quizrank', 1)"})
+    @Sql("/sql/20261219_create_tool_results.sql")
+    void rankedQuizKeepsFirstAnswerAndRemovesItOnAccountDeletion() {
+        var today = quizService.today("quiztest");
+        int correct = quizService.check(today.day(), 0).correct();
+        var first = quizService.answer("quiztest", today.day(), correct);
+        assertEquals(10, first.points());
+        assertEquals(first, quizService.answer("quiztest", today.day(), (correct + 1) % 4));
+        assertEquals(first, quizService.today("quiztest").played());
+        var rank = quizService.leaders().stream().filter(r -> "quizrank".equals(r.getNickname())).findFirst().orElseThrow();
+        assertEquals(1, rank.getAttempts());
+        assertEquals(10, rank.getPoints());
+        memberMapper.deleteMember("quiztest");
+        assertNull(quizService.today("quiztest").played());
+    }
 
     @Test
     @Transactional

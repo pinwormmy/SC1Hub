@@ -39,7 +39,9 @@
                            placeholder="스타1 빌드·상성·설정을 물어보세요 (예: 테프전 팩더블 타이밍)">
                     <button type="submit" id="scHomeAskSubmit" class="btn sc-primary-action">AI 질문</button>
                 </form>
-                <div class="sc-home-ask__chips" aria-label="예시 질문">
+                <div class="sc-home-ask__chips" aria-label="스타 도구와 예시 질문">
+                    <a class="sc-home-ask__chip" href="/tools/daily-quiz">오늘의 퀴즈</a>
+                    <a class="sc-home-ask__chip" href="/tools">스타 도구 모음 →</a>
                     <button type="button" class="sc-home-ask__chip" data-ask-prompt="테프전 팩더블 운영">테프전 팩더블 운영</button>
                     <button type="button" class="sc-home-ask__chip" data-ask-prompt="저프전 973 빌드 타이밍">저프전 973 빌드 타이밍</button>
                     <button type="button" class="sc-home-ask__chip" data-ask-prompt="프테전 23넥 운영">프테전 23넥 운영</button>

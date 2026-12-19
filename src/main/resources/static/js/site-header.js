@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const section = path === '/' ? 'home' : path === '/build-timer' ? 'tools'
         : path === '/keyboard-test' ? 'keyboard'
         : path === '/skill-test' ? 'skill'
+        : path === '/tools' || path.startsWith('/tools/') ? 'lab'
         : communityBoards.includes(boardPath) ? 'community' : path.startsWith('/boards/') ? 'strategy' : null;
     document.querySelectorAll('[data-nav-section]').forEach((link) => {
         if (link.dataset.navSection === section) link.setAttribute('aria-current', 'page');

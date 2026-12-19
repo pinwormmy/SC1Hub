@@ -486,6 +486,15 @@
                             <button type="button" class="admin-btn admin-btn--ghost" onclick="location.href='/adminPage/ops'">확인하기</button>
                         </div>
                     </div>
+                    <div class="admin-card">
+                        <div class="admin-card-header">
+                            <div>
+                                <h2 class="admin-card-title">ASL 승부 예측</h2>
+                                <p class="admin-card-subtitle">대진 등록, 마감 후 결과 입력과 경기 취소</p>
+                            </div>
+                            <a class="admin-btn admin-btn--ghost" href="/tools/asl#manage">관리하기</a>
+                        </div>
+                    </div>
                     <div class="admin-card admin-card--bt-feedback">
                         <div class="admin-card-header">
                             <div>

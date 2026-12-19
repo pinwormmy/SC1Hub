@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sc1hub.tools.mapper.AslMapper">
+    <sql id="fixtureFields">
+        f.id, f.stage, f.player_a as playerA, f.player_b as playerB, f.best_of as bestOf,
+        f.close_at as closeAt, f.source_url as sourceUrl, f.result_a as resultA, f.result_b as resultB, f.cancelled
+    </sql>
+    <select id="fixtures" resultType="com.sc1hub.tools.dto.AslFixtureDTO">
+        select <include refid="fixtureFields"/>, p.score_a as scoreA, p.score_b as scoreB
+        from asl_fixture f left join asl_prediction p on p.fixture_id = f.id and p.member_id = #{member}
+        where f.season = #{season} order by f.close_at, f.id
+    </select>
+    <select id="lock" resultType="com.sc1hub.tools.dto.AslFixtureDTO">
+        select <include refid="fixtureFields"/> from asl_fixture f where f.season = #{season} and f.id = #{id} for update
+    </select>
+    <insert id="schedule">
+        insert into asl_fixture (season, stage, player_a, player_b, best_of, close_at, source_url)
+        values (#{season}, #{fixture.stage}, #{fixture.playerA}, #{fixture.playerB},
+                #{fixture.bestOf}, #{fixture.closeAt}, #{fixture.sourceUrl})
+    </insert>
+    <update id="cancel">
+        update asl_fixture set cancelled = true where id = #{id}
+    </update>
+    <update id="result">
+        update asl_fixture set result_a = #{a}, result_b = #{b} where id = #{id}
+    </update>
+    <insert id="predict">
+        insert into asl_prediction (fixture_id, member_id, score_a, score_b)
+        values (#{id}, #{member}, #{a}, #{b})
+        on duplicate key update score_a = #{a}, score_b = #{b}
+    </insert>
+    <insert id="vote">
+        insert into asl_poll (season, member_id, race, candidate)
+        values (#{season}, #{member}, #{poll.race}, #{poll.candidate})
+        on duplicate key update race = #{poll.race}, candidate = #{poll.candidate}
+    </insert>
+    <select id="mine" resultType="com.sc1hub.tools.service.AslService$Poll">
+        select race, candidate from asl_poll where season = #{season} and member_id = #{member}
+    </select>
+    <select id="predictions" resultType="com.sc1hub.tools.dto.AslCountDTO">
+        select p.fixture_id as fixtureId, concat(p.score_a, '-', p.score_b) as label, count(*) as votes
+        from asl_prediction p join asl_fixture f on f.id = p.fixture_id join member m on m.id = p.member_id
+        where f.season = #{season} and f.cancelled = false and m.grade &gt; 0
+        group by p.fixture_id, p.score_a, p.score_b order by votes desc, label
+    </select>
+    <select id="pollCounts" resultType="com.sc1hub.tools.dto.AslCountDTO">
+        select <choose><when test="byRace">p.race</when><otherwise>p.candidate</otherwise></choose> as label, count(*) as votes
+        from asl_poll p join member m on m.id = p.member_id
+        where p.season = #{season} and m.grade &gt; 0
+        group by <choose><when test="byRace">p.race</when><otherwise>p.candidate</otherwise></choose>
+        order by votes desc, label
+    </select>
+    <select id="leaders" resultType="com.sc1hub.tools.dto.AslRankDTO">
+        select nickname, attempts, correct, exact from (
+        select m.nickname, count(*) as attempts,
+          sum(case when (p.score_a &gt; p.score_b) = (f.result_a &gt; f.result_b) then 1 else 0 end) as correct,
+          sum(case when p.score_a = f.result_a and p.score_b = f.result_b then 1 else 0 end) as exact
+        from asl_prediction p join asl_fixture f on p.fixture_id = f.id join member m on m.id = p.member_id
+        where f.season = #{season} and f.cancelled = false and f.result_a is not null and m.grade &gt; 0
+        group by p.member_id, m.nickname
+        ) ranks
+        order by correct * 1.0 / attempts desc, exact desc, attempts desc, nickname
+        limit 20
+    </select>
+</mapper>

@@ -73,7 +73,8 @@ public class WebConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(visitorCountInterceptor)
                 .addPathPatterns(patterns(
-                        "/", "/guidelines", "/build-timer", "/skill-test", "/keyboard-test", "/login", "/signAgreement", "/signUp",
+                        "/", "/guidelines", "/build-timer", "/skill-test", "/keyboard-test", "/tools", "/tools/**",
+                        "/login", "/signAgreement", "/signUp",
                         "/findId", "/findPassword", "/myPage", "/modifyMyInfo",
                         "/adminPage/**", "/boards/*", "/boards/*/readPost",
                         "/boards/*/writePost", "/boards/*/modifyPost"));

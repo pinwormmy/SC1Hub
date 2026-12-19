@@ -45,7 +45,9 @@
         lastShownSecond: -1,
         tickId: null,
         wakeLock: null,
-        fbBuildDirty: false
+        fbBuildDirty: false,
+        adjusted: false,
+        counted: false
     };
 
     const formatClock = (ms) => {
@@ -251,6 +253,7 @@
     };
 
     const adjustClock = (deltaMs) => {
+        state.adjusted = true;
         state.baseMs += deltaMs;
         const overshoot = elapsed();
         if (overshoot < 0) state.baseMs -= overshoot;
@@ -301,6 +304,15 @@
         state.current += 1;
         if (state.current >= steps.length) {
             saveRun();
+            if (!state.counted && typeof scPractice !== 'undefined') {
+                const ms = state.splits[state.current - 1];
+                state.counted = scPractice.record(state.build.id, ms, state.adjusted);
+                $('scBtCompletion').textContent = state.counted
+                    ? formatClock(ms) + ' 완주 · ' + scPractice.overview(scPractice.read()).streak + '일 연속 연습'
+                        + (state.adjusted ? ' (시간 보정)' : '')
+                    : '이 기기에서 연습 기록을 저장할 수 없어요.';
+            }
+            $('scBtChallenge').hidden = false;
             speak('빌드 끝');
             trackEvent('build_timer_complete', {
                 build_id: state.build.id,
@@ -316,6 +328,7 @@
 
     const previousStep = () => {
         if (state.current === 0) return;
+        $('scBtChallenge').hidden = true;
         state.current -= 1;
         state.splits.length = state.current;
         renderNow();
@@ -328,6 +341,10 @@
         if (synth) synth.cancel();
         state.baseMs = 0;
         state.started = false;
+        state.adjusted = false;
+        state.counted = false;
+        $('scBtChallenge').hidden = true;
+        $('scBtCompletion').textContent = '';
         state.current = 0;
         state.splits = [];
         state.fired.clear();

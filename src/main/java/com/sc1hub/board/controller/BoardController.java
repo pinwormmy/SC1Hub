@@ -24,6 +24,7 @@ import com.sc1hub.member.dto.MemberDTO;
 import com.sc1hub.member.service.LoginAttemptGuard;
 import com.sc1hub.member.service.MemberService;
 import com.sc1hub.seo.SeoMetadataService;
+import com.sc1hub.tools.ToolCatalog;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -169,6 +170,7 @@ public class BoardController {
         model.addAttribute("relatedPosts", relatedPosts);
         model.addAttribute("relatedBoardNames", loadRelatedBoardNames(relatedPosts));
         model.addAttribute("matchingTimerBuilds", loadMatchingTimerBuilds(boardTitle, postNum));
+        model.addAttribute("relatedTool", ToolCatalog.forPost(boardTitle, postNum));
         seoMetadataService.applyPost(model, request, koreanTitle, post);
         return "board/readPost";
     }

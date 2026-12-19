@@ -1,0 +1,51 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<div class="lab-grid">
+    <label>종족전
+        <select id="wallMatch">
+            <option value="p">프로토스 vs 저그 · 사진</option>
+            <option value="t">테란 vs 저그 · 강의</option>
+            <option value="z">저그 vs 프로토스 · 강의</option>
+        </select>
+    </label>
+    <label>맵
+        <select id="wallMap">
+            <c:forEach var="layout" items="${layouts}">
+                <option value="${layout.id}" ${layout.id eq wall.id ? 'selected' : ''}>${layout.name}</option>
+            </c:forEach>
+        </select>
+    </label>
+</div>
+<section id="wallPhotos">
+    <h2>${wall.name} 앞마당 · 포지 더블</h2>
+    <div class="lab-row" id="wallTimes">
+        <button data-time="all" aria-pressed="true">전체</button>
+        <c:forEach var="photo" items="${wall.photos}">
+            <button data-time="${photo.at}" aria-pressed="false">${photo.at}</button>
+        </c:forEach>
+    </div>
+    <div class="wall-grid">
+        <c:forEach var="photo" items="${wall.photos}" varStatus="s">
+            <figure data-at="${photo.at}">
+                <strong>${photo.at}</strong>
+                <a href="<c:out value='${photo.src}'/>" target="_blank" rel="noopener">
+                    <img src="<c:out value='${photo.src}'/>" alt="${wall.name} ${photo.at} 프로토스 대 저그 앞마당 심시티 · ${photo.hint}" loading="${s.first ? 'eager' : 'lazy'}">
+                </a>
+                <figcaption>${photo.hint}</figcaption>
+            </figure>
+        </c:forEach>
+    </div>
+    <p>사진을 누르면 원본이 열립니다. 흰 원은 질럿으로 지킬 자리입니다. 건물만으로 저글링이 막힌다고 가정하지 마세요.</p>
+    <div class="lab-output">
+        <h3>정찰 후 건설 순서</h3>
+        <p>8파일런 → 11포지. 9풀이면 13캐논 2개 → 넥서스, 오버풀이면 13넥서스 → 캐논 순으로 준비합니다. 이후 15게이트를 짓습니다.</p>
+        <p>게이트가 위인 세로 배치와 포지가 왼쪽인 가로 배치를 구분하세요. 파일런과 포지 사이, 게이트 바깥쪽에 틈이 남기 쉽습니다. 맵 버전이 다르면 직접 통과 여부를 확인하세요.</p>
+        <a href="/boards/pvszboard/readPost?postNum=${wall.photos[0].post}">사진 원문 ↗</a> ·
+        <a href="/boards/pvszboard/readPost?postNum=5">포지 더블 공략 ↗</a>
+    </div>
+    <details>
+        <summary>사진이 있는 맵 전체 보기</summary>
+        <div class="lab-row"><c:forEach var="layout" items="${layouts}"><a href="/tools/wall-in/${layout.id}">${layout.name} 심시티</a></c:forEach></div>
+    </details>
+</section>
+<section id="wallVideo" hidden></section>
+<div class="lab-row"><button id="wallShare">이 배치 공유</button><span role="status" id="wallStatus"></span></div>

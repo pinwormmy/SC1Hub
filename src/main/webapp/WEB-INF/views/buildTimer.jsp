@@ -45,6 +45,7 @@
                             <a id="scBtSource" class="sc-bt-source" href="<c:out value='${builds[0].sourceUrl}'/>">원문 보기</a>
                         </div>
                         <p id="scBtSummary" class="sc-bt-summary"><c:out value="${builds[0].summary}"/></p>
+                        <p class="sc-bt-summary"><a href="/tools/challenge">7일 빌드 챌린지</a> · 마지막 단계까지 체크하면 오늘 연습이 기록됩니다.</p>
                     </div>
                 </section>
 
@@ -62,6 +63,9 @@
                         <p class="sc-bt-label">그다음</p>
                         <p id="scBtNext" class="sc-bt-next">-</p>
                         <p id="scBtAlert" class="sc-bt-alert" aria-live="assertive" hidden></p>
+                        <p id="scBtChallenge" class="sc-bt-summary" role="status" hidden>
+                            <strong id="scBtCompletion"></strong> <a href="/tools/challenge#result">기록·공유 이미지 보기 →</a>
+                        </p>
                     </div>
                     <div class="sc-bt-actions">
                         <button type="button" id="scBtStart" class="btn-primary">시작</button>
@@ -194,6 +198,7 @@
         </div>
     </div>
 <script type="application/json" id="scBtData"><c:out value="${buildsJson}" escapeXml="false"/></script>
+<script src="/js/tools/practice.js?v=${applicationScope.assetVersion}" defer></script>
 <script src="/js/build-timer.js?v=${applicationScope.assetVersion}" defer></script>
 <%@include file="./include/footer.jspf" %>
 </body>

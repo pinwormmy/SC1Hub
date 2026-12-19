@@ -37,6 +37,12 @@
         <hr>
     </div>
 
+    <c:if test="${not empty relatedTool}">
+        <nav class="sc-post-timer-cta" aria-label="관련 스타 도구">
+            <span class="sc-post-timer-cta__label">직접 해보기</span>
+            <a class="btn sc-post-timer-cta__btn" href="<c:out value='${relatedTool.href}'/>"><c:out value="${relatedTool.label}"/> →</a>
+        </nav>
+    </c:if>
     <%@include file="./coupangDynamicAd.jspf" %>
 
     <c:if test="${not empty relatedPosts}">

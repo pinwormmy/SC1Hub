@@ -1,0 +1,43 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<p class="lab-sub">자료 확인일 2026.12.19 · 방송 캡처와 장비 기록 사이트에 나온 과거 사용 사례입니다. 현역 세팅은 바뀔 수 있으며, 확인할 수 없는 값은 ‘미확인’으로 표기했습니다.</p>
+<div class="lab-grid">
+    <label>선수 또는 모델명 <input type="search" id="gearQuery" placeholder="이제동, DT-35, FKMINI …"></label>
+    <label>종족 <select id="gearRace"><option value="">전체</option><option>테란</option><option>저그</option><option>프로토스</option></select></label>
+</div>
+<p id="gearCount" role="status"></p>
+<div class="lab-scroll">
+    <table id="gearData">
+        <thead><tr><th>선수</th><th>종족</th><th>마우스</th><th>키보드</th><th>패드</th><th>감도</th><th>자료</th></tr></thead>
+        <tbody>
+            <tr><th>이제동</th><td>저그</td><td>Zaopin Z1 Pro</td><td>미확인</td><td>미확인</td><td>400 DPI</td><td><a href="https://settingsinfo.com/person/jaedong/">장비인포</a> · <a href="https://gearplay.tech/players/jaedong">기어플레이</a></td></tr>
+            <tr><th>이영호</th><td>테란</td><td>WLMouse Beast Mini Pro</td><td>큐센 DT-35</td><td>FlaSh Goods</td><td>미확인</td><td><a href="https://temppal.kr/player/flash">템빨</a></td></tr>
+            <tr><th>김택용</th><td>프로토스</td><td>로지텍 Mini Optical</td><td>CHERRY G80-3000S RGB</td><td>RAZER Goliathus</td><td>미확인</td><td><a href="https://temppal.kr/player/bisu">템빨</a></td></tr>
+            <tr><th>김성현</th><td>테란</td><td>FKMINI2</td><td>레오폴드 FC750R 갈축</td><td>미확인</td><td>미확인</td><td><a href="https://ygosu.com/board/st1/291469">2019 방송 캡처</a></td></tr>
+            <tr><th>김명운</th><td>저그</td><td>FKMINI2</td><td>레오폴드 FC900R 적축</td><td>미확인</td><td>미확인</td><td><a href="https://ygosu.com/board/st1/291469">2019 방송 캡처</a></td></tr>
+            <tr><th>이재호</th><td>테란</td><td>로지텍 Mini Optical</td><td>레오폴드 FC750R 갈축</td><td>미확인</td><td>미확인</td><td><a href="https://ygosu.com/board/st1/291469">2019 방송 캡처</a></td></tr>
+            <tr><th>정윤종</th><td>프로토스</td><td>조위기어 MiCO</td><td>레오폴드 FC750R 갈축</td><td>미확인</td><td>미확인</td><td><a href="https://ygosu.com/board/st1/291469">2019 방송 캡처</a></td></tr>
+            <tr><th>도재욱</th><td>프로토스</td><td>로지텍 G100S</td><td>레오폴드 FC750R 갈축</td><td>미확인</td><td>미확인</td><td><a href="https://ygosu.com/board/st1/291469">2019 방송 캡처</a></td></tr>
+            <tr><th>장윤철</th><td>프로토스</td><td>로지텍 G102</td><td>필코 마제스터치2 갈축</td><td>미확인</td><td>미확인</td><td><a href="https://ygosu.com/board/st1/291469">2019 방송 캡처</a></td></tr>
+            <tr><th>임홍규</th><td>저그</td><td>로지텍 G Pro X2 SuperStrike</td><td>AULA F87 Pro</td><td>미확인</td><td>미확인</td><td><a href="https://temppal.kr/player/larva">템빨</a></td></tr>
+        </tbody>
+    </table>
+</div>
+<div id="gearPopular" class="lab-output"></div>
+<details>
+    <summary>같은 선수의 장비가 다른 곳에서는 왜 다를까요?</summary>
+    <p><a href="https://ygosu.com/reports/?idx=181&amp;m2=person">이영호의 과거 프로필</a>에는 로지텍 미니옵과 삼성 DT-35가 기록돼 있습니다.
+    <a href="https://ygosu.com/board/st1/291469">2019년 대회·방송 캡처</a>에서는 조위기어 미코를 확인할 수 있어요. 모델명이 비슷해도 세대·센서·개조 여부에 따라 사용감이 달라집니다.</p>
+    <p><a href="https://www.youtube.com/watch?v=KdxMnII2H84">이성은의 마우스 감도·게임 옵션 강의</a> · <a href="/tools/calculators/dpi">DPI 환산</a> · <a href="/keyboard-test">동시 입력 점검</a></p>
+</details>
+<h3>모델과 옵션 찾아보기</h3>
+<p><strong>이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</strong></p>
+<p class="lab-sub">기존 장비 추천글의 판매 링크입니다. 동일 계열의 다른 색상·세대가 포함되며, 선수의 실물과 같은 옵션인지 구매 전에 확인하세요.</p>
+<div class="lab-row" id="gearLinks">
+    <a data-model="z1pro" href="https://link.coupang.com/a/iCuY9N1RFQ" rel="sponsored nofollow noopener" target="_blank">Z1 PRO 화이트 ↗</a>
+    <a data-model="dt35" href="https://link.coupang.com/a/iCpL2TTyH6" rel="sponsored nofollow noopener" target="_blank">큐센 SEM-DT35 블랙 ↗</a>
+    <a data-model="g102" href="https://link.coupang.com/a/iCpLOlOlk4" rel="sponsored nofollow noopener" target="_blank">G102IC 2세대 ↗</a>
+    <a data-model="fc750r" href="https://link.coupang.com/a/iCvKgpOUW4" rel="sponsored nofollow noopener" target="_blank">FC750RBT PD 갈축 ↗</a>
+    <a data-model="f87pro" href="https://link.coupang.com/a/iCvUyKIwsC" rel="sponsored nofollow noopener" target="_blank">AULA F87 Pro ↗</a>
+</div>
+<p id="noGearLink" hidden>이 조건에 맞는 장비 중 확인된 판매 링크가 없습니다.</p>
+<a href="/boards/tipboard/readPost?postNum=87">마우스·키보드 5종 비교</a> · <a href="/boards/tipboard/readPost?postNum=11">세대별 장비 추천글</a>

@@ -24,13 +24,26 @@ tasks.withType(JavaCompile).configureEach {
 
 repositories {
 	mavenCentral()
+	exclusiveContent {
+		forRepository {
+			ivy {
+				name = 'ShieldBattery'
+				url = uri('https://registry.npmjs.org/@shieldbattery/')
+				patternLayout { artifact '[module]/-/[module]-[revision].[ext]' }
+				metadataSources { artifact() }
+			}
+		}
+		filter { includeModule('org.shieldbattery', 'broodrep') }
+	}
 }
 
 configurations {
 	jspCompiler
+	replayParser { transitive = false }
 }
 
 dependencies {
+	replayParser 'org.shieldbattery:broodrep:0.6.0@tgz'
 	implementation 'org.springframework.boot:spring-boot-starter-web'
 	// Password hashing only — the full Spring Security starter would register filters
 	// and auth machinery this session-based app does not use.
@@ -78,7 +91,28 @@ tasks.named('test') {
 	systemProperty 'file.encoding', 'UTF-8'
 }
 
+// Verify the published npm integrity value before extracting just the browser target.
+// Serves the parser from this origin, without npm install scripts or runtime CDN requests.
+def parserFiles = tasks.register('prepareReplayParser', Sync) {
+	def archives = configurations.replayParser
+	inputs.files(archives)
+	into layout.buildDirectory.dir('replay-parser')
+	from({
+		def archive = archives.singleFile
+		def digest = java.security.MessageDigest.getInstance('SHA-512').digest(archive.bytes).encodeBase64().toString()
+		if (digest != 'HUxGjAOKzjnCuWVoaRGZmtUF5RgzVPmbhNTULhWDg+U6U7eiB/yLi/Y9FbTatznX0DyqECnhDykBl9jG1ueC1A==') {
+			throw new GradleException('Unexpected @shieldbattery/broodrep package integrity')
+		}
+		tarTree(resources.gzip(archive))
+	}) {
+		include 'package/pkg/broodrep_wasm.js', 'package/pkg/broodrep_wasm_bg.wasm', 'package/LICENSE-MIT'
+		eachFile { path = name == 'LICENSE-MIT' ? 'LICENSE-MIT.txt' : name }
+		includeEmptyDirs = false
+	}
+}
+
 tasks.named('processResources') {
+	from(parserFiles) { into 'static/js/vendor/broodrep-0.6.0' }
 	exclude 'application-local.properties', 'application-online.properties'
 }
 
@@ -188,6 +222,11 @@ tasks.register('verifyProductionWarFootprint') {
 			}
 			requireEntry('the MySQL Connector/J driver') {
 				it ==~ /WEB-INF\/lib\/mysql-connector-j-.*\.jar/
+			}
+			['broodrep_wasm.js', 'broodrep_wasm_bg.wasm', 'LICENSE-MIT.txt'].each { fileName ->
+				requireEntry("replay parser ${fileName}") {
+					it == "WEB-INF/classes/static/js/vendor/broodrep-0.6.0/${fileName}"
+				}
 			}
 
 			def jspSourceCount = fileTree(jspSourceDir) {

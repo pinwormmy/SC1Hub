@@ -26,6 +26,7 @@
      새 광고가 삽입되면 이전 채팅 광고를 제거해 항상 최신 1개만 유지한다.
      message-interval: 메시지 id 기준 N개마다 광고 삽입 (페이지 이동 후에도 같은 자리 유지)
      ai-recent-window: AI 답변 광고는 직전 N개 채팅에 AI 답변이 없을 때만, 광고 간 최소 간격도 N --%>
+<c:if test="${localOnlyTool ne true}">
 <div id="scChatAdMeta"
      data-tracking-code="AF8324470"
      data-sub-id="sc1hubchat"
@@ -34,6 +35,7 @@
      data-message-interval="20"
      data-ai-recent-window="5"
      hidden></div>
+</c:if>
 
 <div class="container">
 	    <div class="row">
