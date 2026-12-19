@@ -59,8 +59,7 @@
      전체 페이지 렌더와 광고 스크립트 로드를 백그라운드에서 돌려 전환 직후 CPU·서버 경쟁을
      만들었고, 모바일에서는 스크롤이 멈출 때마다 뷰포트 안 링크를 프리렌더해 더 심했다.
      터치 기기에는 규칙 자체를 넣지 않는다(뷰포트 기반 프리페치가 스크롤마다 발화).
-     규칙은 아래 인라인 스크립트(installSpeculationRules)가 조건부로 삽입한다.
-     /logout은 GET만으로 세션이 끊기므로 반드시 제외한다. --%>
+     규칙은 아래 인라인 스크립트(installSpeculationRules)가 조건부로 삽입한다. --%>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-EHFD4FX3KD"></script>
 <script>
 window.dataLayer = window.dataLayer || [];
@@ -82,7 +81,6 @@ gtag('config', 'G-EHFD4FX3KD');
             where: {
                 and: [
                     { href_matches: '/*' },
-                    { not: { href_matches: '/logout' } },
                     { not: { href_matches: '/adminPage*' } }
                 ]
             },

@@ -2,11 +2,14 @@ package com.sc1hub.member.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
+import lombok.ToString;
 
 import java.util.Date;
 
 @Data
+@ToString(onlyExplicitlyIncluded = true)
 public class MemberDTO {
+    @ToString.Include
     private String id;
     @JsonIgnore
     private String pw;

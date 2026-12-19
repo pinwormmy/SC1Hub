@@ -18,6 +18,12 @@ import java.util.List;
 @Slf4j
 public class WriterNicknameGuard {
 
+    public static class LookupUnavailableException extends RuntimeException {
+        public LookupUnavailableException() {
+            super("기존 게시글 작성자를 확인할 수 없습니다. 잠시 후 다시 시도해주세요.");
+        }
+    }
+
     private final BoardMapper boardMapper;
 
     public WriterNicknameGuard(BoardMapper boardMapper) {
@@ -30,23 +36,32 @@ public class WriterNicknameGuard {
             return false;
         }
         String writer = nickname.trim();
-        List<BoardListDTO> boards = boardMapper.getBoardList();
-        if (boards == null) {
-            return false;
+        List<BoardListDTO> boards;
+        try {
+            boards = boardMapper.getBoardList();
+        } catch (RuntimeException e) {
+            log.error("작성자 확인을 위한 게시판 목록 조회 실패", e);
+            throw new LookupUnavailableException();
         }
+        if (boards == null || boards.isEmpty()) {
+            throw new LookupUnavailableException();
+        }
+        boolean incomplete = false;
         for (BoardListDTO board : boards) {
-            String boardTitle = BoardTitleNormalizer.normalizeNullable(board.getBoardTitle());
-            if (boardTitle == null) {
-                continue;
-            }
+            String boardTitle = board == null ? null : board.getBoardTitle();
             try {
+                boardTitle = BoardTitleNormalizer.requireValid(boardTitle);
                 if (boardMapper.countMemberPostsByWriter(boardTitle, writer) > 0) {
                     return true;
                 }
-            } catch (Exception e) {
-                // 개별 게시판 조회 실패가 가입·수정 전체를 막지 않도록 해당 게시판만 건너뛰고 기록한다.
+            } catch (RuntimeException e) {
+                // 다른 게시판에 일치하는 글이 있는지 계속 찾되, 일부 결과만으로 사용을 허용하지 않는다.
+                incomplete = true;
                 log.error("작성자 닉네임 확인 실패. boardTitle={}", boardTitle, e);
             }
+        }
+        if (incomplete) {
+            throw new LookupUnavailableException();
         }
         return false;
     }

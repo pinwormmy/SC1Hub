@@ -11,6 +11,16 @@ class MemberSessionRegistryTest {
     private final MemberSessionRegistry registry = new MemberSessionRegistry();
 
     @Test
+    void administrativeRevocationUsesTheSameKeyForCaseAndWhitespaceVariants() {
+        MockHttpSession session = new MockHttpSession();
+        registry.register("user", session);
+
+        registry.invalidateMember(" USER ");
+
+        assertTrue(session.isInvalid());
+    }
+
+    @Test
     void invalidateMember_invalidatesEveryRegisteredSession() {
         MockHttpSession first = new MockHttpSession();
         MockHttpSession second = new MockHttpSession();

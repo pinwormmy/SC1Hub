@@ -45,6 +45,8 @@ class LoginKeepAliveViewCoverageTest {
                 Files.readAllBytes(VIEW_ROOT.resolve("include/header.jspf")), StandardCharsets.UTF_8);
 
         assertTrue(source.contains("/js/site-header.js"));
+        assertTrue(source.contains("<form method=\"post\" action=\"/logout\">"));
+        assertFalse(source.contains("href=\"/logout\""));
     }
 
     @Test
@@ -125,8 +127,6 @@ class LoginKeepAliveViewCoverageTest {
         assertFalse(headSource.contains("'immediate'"));
         assertFalse(headSource.contains("'eager'"));
         assertFalse(headSource.contains("'moderate'"));
-        // /logout은 GET만으로 세션이 끊기므로 프리페치에서 반드시 제외돼야 한다.
-        assertTrue(headSource.contains("{ not: { href_matches: '/logout' } }"));
         assertTrue(headSource.contains("{ not: { href_matches: '/adminPage*' } }"));
         // 브라우저 자체 프리렌더에 대비해 채팅 폴링은 화면 표시 후에만 시작한다.
         assertTrue(chatSource.contains("document.prerendering"));

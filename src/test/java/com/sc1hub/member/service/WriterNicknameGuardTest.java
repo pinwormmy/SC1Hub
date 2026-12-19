@@ -10,6 +10,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -51,6 +52,18 @@ class WriterNicknameGuardTest {
         assertFalse(new WriterNicknameGuard(boardMapper).hasAuthoredPosts("  "));
         verify(boardMapper, never()).getBoardList();
         verify(boardMapper, never()).countMemberPostsByWriter(anyString(), any());
+    }
+
+    @Test
+    void incompleteLookupCannotApproveNicknameReuse() {
+        WriterNicknameGuard guard = new WriterNicknameGuard(boardMapper);
+        when(boardMapper.getBoardList()).thenReturn(List.of());
+        assertThrows(WriterNicknameGuard.LookupUnavailableException.class, () -> guard.hasAuthoredPosts("x"));
+
+        when(boardMapper.getBoardList()).thenReturn(List.of(board("noticeboard"), board("tipboard")));
+        when(boardMapper.countMemberPostsByWriter("noticeboard", "x")).thenThrow(new IllegalStateException("synthetic"));
+        when(boardMapper.countMemberPostsByWriter("tipboard", "x")).thenReturn(0);
+        assertThrows(WriterNicknameGuard.LookupUnavailableException.class, () -> guard.hasAuthoredPosts("x"));
     }
 
     @Test

@@ -19,7 +19,7 @@ import java.util.Set;
 
 /**
  * 모든 쓰기 요청의 관문. 출처(CSRF) 검사 → 평문 HTTP 거부 → 제재 확인 → 쓰기 스위치 → 회원/비회원별
- * 속도 제한 순으로 판정하고, 거부는 {@link OffenderTracker}에 누적해 반복 위반자를 자동 제재한다.
+ * 속도 제한 순으로 판정한다. 출처를 확인할 수 없는 요청은 회원이나 접속자의 위반으로 누적하지 않는다.
  * IP 기준 제한은 프록시 헤더에서 클라이언트 주소를 신뢰할 수 있을 때만 적용한다.
  */
 @Component
@@ -73,7 +73,12 @@ public class PublicWriteSecurityInterceptor implements HandlerInterceptor {
         if (SAFE_METHODS.contains(request.getMethod())) {
             return true;
         }
-        if (tokenAuthenticator.hasValidToken(request)) {
+        String path = resolveMappedPath(request);
+        boolean signup = path.equals("/submitSignUp");
+        boolean login = path.equals("/submitLogin");
+        boolean logout = path.equals("/logout");
+        boolean authentication = signup || login || logout;
+        if (!authentication && tokenAuthenticator.hasValidToken(request)) {
             return true;
         }
         HttpSession session = request.getSession(false);
@@ -83,20 +88,19 @@ public class PublicWriteSecurityInterceptor implements HandlerInterceptor {
         String ip = IpService.getRemoteIP(request);
         boolean ipTrusted = IpService.hasForwardedClient(request);
 
-        String origin = request.getHeader("Origin");
-        String referer = request.getHeader("Referer");
-        if ("cross-site".equalsIgnoreCase(request.getHeader("Sec-Fetch-Site"))
-                || (origin != null && !sameOrigin(origin, request))
-                || (origin == null && referer != null && !sameOrigin(referer, request))
-                || (member != null && origin == null && referer == null)) {
-            offenderTracker.strike(ip, ipTrusted, memberId, nickname, "출처 검사 실패");
+        // 로그인·가입은 새 인증 세션을 만든다. 비회원 세션에도 글 수정 권한이 있을 수 있다.
+        if (!hasTrustedOrigin(request, session != null || authentication)) {
             return reject(response, 403, "요청 출처를 확인할 수 없습니다. 사이트에서 다시 시도해주세요.");
         }
+        if (IpService.isPlainHttpViaProxy(request)) {
+            return reject(response, 403, "보안 연결(HTTPS)로 접속한 뒤 다시 시도해주세요.");
+        }
+        // 제재 중인 회원도 본인 세션은 종료할 수 있어야 한다.
+        if (logout || (member != null && member.getGrade() == 3)) {
+            return true;
+        }
 
-        String path = resolveMappedPath(request);
         String action = path.substring(path.lastIndexOf('/') + 1);
-        boolean signup = path.equals("/submitSignUp");
-        boolean login = path.equals("/submitLogin");
         boolean boardWrite = path.startsWith("/boards/") && !BOARD_READ_ACTIONS.contains(action);
         boolean post = boardWrite && action.equals("submitPost");
         boolean comment = boardWrite && action.equals("addComment");
@@ -106,12 +110,6 @@ public class PublicWriteSecurityInterceptor implements HandlerInterceptor {
         boolean contentWrite = boardWrite || path.startsWith("/api/chat/")
                 || feedback || path.equals("/imageUpload") || signup || path.equals("/submitModifyMyInfo");
 
-        if (member != null && member.getGrade() == 3) {
-            return true;
-        }
-        if ((contentWrite || login) && IpService.isPlainHttpViaProxy(request)) {
-            return reject(response, 403, "보안 연결(HTTPS)로 접속한 뒤 다시 시도해주세요.");
-        }
         String restriction = moderationService.checkRestricted(memberId, ipTrusted ? ip : null);
         if (restriction != null) {
             return reject(response, 403, restriction);
@@ -198,17 +196,24 @@ public class PublicWriteSecurityInterceptor implements HandlerInterceptor {
         return UrlPathHelper.defaultInstance.getPathWithinApplication(request);
     }
 
-    private boolean sameOrigin(String value, HttpServletRequest request) {
+    private boolean hasTrustedOrigin(HttpServletRequest request, boolean required) {
+        if ("cross-site".equalsIgnoreCase(request.getHeader("Sec-Fetch-Site"))) {
+            return false;
+        }
+        String origin = request.getHeader("Origin");
+        String value = origin != null ? origin : request.getHeader("Referer");
+        if (value == null) {
+            return !required;
+        }
         try {
             URI uri = URI.create(value);
-            if ("https".equalsIgnoreCase(uri.getScheme())
-                    && uri.getHost() != null
-                    && Set.of("sc1hub.com", "www.sc1hub.com").contains(uri.getHost())
-                    && (uri.getPort() == -1 || uri.getPort() == 443)) {
-                return true;
+            if (uri.getHost() == null || uri.getRawUserInfo() != null
+                    || (origin != null && (!uri.getRawPath().isEmpty()
+                    || uri.getRawQuery() != null || uri.getRawFragment() != null))) {
+                return false;
             }
-            String forwardedProto = request.getHeader("X-Forwarded-Proto");
-            boolean proxiedHttps = forwardedProto != null && "https".equalsIgnoreCase(forwardedProto.split(",")[0].trim());
+            // Lightsail nginx 가 Host 를 전달하고 X-Forwarded-Proto 를 https 로 덮어쓴다.
+            boolean proxiedHttps = "https".equalsIgnoreCase(request.getHeader("X-Forwarded-Proto"));
             String expectedScheme = proxiedHttps ? "https" : request.getScheme();
             int expectedPort = proxiedHttps ? 443 : request.getServerPort();
             int port = uri.getPort() == -1 ? ("https".equalsIgnoreCase(uri.getScheme()) ? 443 : 80) : uri.getPort();

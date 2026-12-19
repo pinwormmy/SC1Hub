@@ -3,6 +3,7 @@ package com.sc1hub.board.dto;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
+import lombok.ToString;
 
 import java.util.Date;
 
@@ -13,6 +14,7 @@ public class BoardDTO {
     private String content;
     private String writer;
     @JsonIgnore
+    @ToString.Exclude
     private String guestPassword;
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date regDate;

@@ -33,6 +33,23 @@ class UploadControllerTest {
     Path tempDir;
 
     @Test
+    void directAndLegacyImageLookupsIgnoreSymbolicLinks() throws Exception {
+        Path uploads = Files.createDirectory(tempDir.resolve("uploads"));
+        Path external = Files.writeString(tempDir.resolve("external.txt"), "private");
+        Files.createSymbolicLink(uploads.resolve("uid_photo.jpg"), external);
+        UploadController controller = new UploadController(uploads.toString(), "", null);
+
+        for (String name : new String[]{"uid_photo.jpg", "uid_previous.jpg"}) {
+            MockHttpServletRequest request = new MockHttpServletRequest("GET", "/uploadedImg/" + name);
+            MockHttpServletResponse response = new MockHttpServletResponse();
+            controller.imgSubmit(name, request, response);
+
+            assertEquals(404, response.getStatus());
+            assertEquals(0, response.getContentAsByteArray().length);
+        }
+    }
+
+    @Test
     void ckSubmit_recoversUtf8FileNameFromRawQueryString() throws Exception {
         String uid = "81469f62-87c3-4b41-8832-eb089fa50414";
         String fileName = "ssb 사건.webp";

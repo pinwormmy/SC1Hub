@@ -27,9 +27,7 @@ import jakarta.servlet.http.HttpSession;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.HashMap;
-import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.regex.Pattern;
 
 @Controller
@@ -45,7 +43,6 @@ public class MemberController {
     static final int LOOKUPS_PER_IP_PER_10_MINUTES = 30;
     private static final long LOOKUP_WINDOW_MILLIS = 10 * 60 * 1000L;
     private static final Pattern MEMBER_ID_PATTERN = Pattern.compile("^[a-z][a-z0-9]{3,19}$");
-    private static final Set<String> SITE_HOSTS = Set.of("sc1hub.com", "www.sc1hub.com");
 
     private final MemberService memberService;
     private final LoginAttemptGuard loginAttemptGuard;
@@ -82,8 +79,7 @@ public class MemberController {
     }
 
     @PostMapping("/submitSignUp")
-    public String submitSignUp(HttpServletRequest request, MemberDTO memberDTO, HttpSession httpSession,
-                               Model model) throws Exception {
+    public String submitSignUp(HttpServletRequest request, MemberDTO memberDTO, Model model) throws Exception {
         if (StringUtils.hasText(request.getParameter(SIGNUP_HONEYPOT_FIELD))) {
             offenderTracker.strike(IpService.getRemoteIP(request), IpService.hasForwardedClient(request),
                     null, null, "가입 봇 필드 입력");
@@ -104,9 +100,10 @@ public class MemberController {
         }
         memberService.submitSignUp(memberDTO);
         MemberDTO loginData = memberService.checkLoginData(memberDTO); // 로그인도 해줌
-        rotateSession(request); // 세션 고정 공격 방지: 인증 후 세션 ID 교체
-        httpSession.setAttribute("member", loginData);
-        registerSession(loginData, httpSession);
+        if (loginData == null) {
+            return "redirect:/login";
+        }
+        startAuthenticatedSession(request, loginData);
         log.debug("회원가입 확인: {}", memberDTO.getId());
         return "redirect:/";
     }
@@ -138,28 +135,15 @@ public class MemberController {
         }
         loginAttemptGuard.reset(memberDTO.getId());
         Object returnPath = session.getAttribute("pageBeforeLogin");
-        rotateSession(request); // 세션 고정 공격 방지: 인증 후 세션 ID 교체
-        session.setAttribute("member", loginData);
-        registerSession(loginData, session);
+        startAuthenticatedSession(request, loginData);
         log.debug("로그인 확인: {}", memberDTO.getId());
         String target = returnPath instanceof String ? (String) returnPath : "/";
         return "redirect:" + target;
     }
 
-    @GetMapping(value = "/logout")
+    @PostMapping("/logout")
     public String logout(HttpServletRequest request) {
-        return logout(request, request == null ? null : request.getSession(false));
-    }
-
-    String logout(HttpServletRequest request, HttpSession httpSession) {
-        if (isCrossSiteNavigation(request)) {
-            // 외부 페이지가 링크·리다이렉트로 유도한 로그아웃(CSRF)은 무시한다. 사이트 안의 로그아웃 링크는
-            // same-origin 이고, 주소창 입력·북마크는 Sec-Fetch-Site: none 이라 그대로 처리된다.
-            return "redirect:/";
-        }
-        if (httpSession != null) {
-            httpSession.invalidate();
-        }
+        invalidateCurrentSession(request);
         return "redirect:/";
     }
 
@@ -176,8 +160,9 @@ public class MemberController {
     @PostMapping("/submitModifyMyInfo")
     public String submitModifyMyInfo(MemberDTO member,
                                      @RequestParam(name = "currentPw", required = false) String currentPw,
-                                     HttpSession session, Model model) throws Exception {
-        MemberDTO authenticatedMember = (MemberDTO) session.getAttribute("member");
+                                     HttpServletRequest request, Model model) throws Exception {
+        HttpSession session = request.getSession(false);
+        MemberDTO authenticatedMember = session == null ? null : (MemberDTO) session.getAttribute("member");
         if (authenticatedMember == null) {
             return "redirect:/login";
         }
@@ -189,11 +174,14 @@ public class MemberController {
         }
         member.setId(authenticatedMember.getId());
         memberService.submitModifyMyInfo(member);
-        MemberDTO refreshed = memberService.checkLoginData(member); // 재로그인해서 회원정보갱신
-        session.setAttribute("member", refreshed);
-        registerSession(refreshed, session);
-        // 비밀번호가 바뀌었을 수 있으므로 다른 기기의 기존 세션은 회수한다.
-        sessionRegistry.invalidateMemberExcept(authenticatedMember.getId(), session);
+        // 재인증이 실패해도 변경 전 세션이 남지 않도록 먼저 모두 회수한다.
+        sessionRegistry.invalidateMember(authenticatedMember.getId());
+        invalidateCurrentSession(request);
+        MemberDTO refreshed = memberService.checkLoginData(member);
+        if (refreshed == null) {
+            return "redirect:/login";
+        }
+        startAuthenticatedSession(request, refreshed);
         return "redirect:/myPage";
     }
 
@@ -319,14 +307,7 @@ public class MemberController {
             memberService.deleteMember(userId);
             // 현재 세션과 다른 기기의 세션을 모두 종료한다.
             sessionRegistry.invalidateMember(userId);
-            HttpSession current = request.getSession(false);
-            if (current != null) {
-                try {
-                    current.invalidate();
-                } catch (IllegalStateException alreadyInvalidated) {
-                    // 레지스트리가 이미 무효화한 세션
-                }
-            }
+            invalidateCurrentSession(request);
             return "{\"success\": true}";
         } catch (DataAccessException dae) {
             // 데이터베이스 관련 예외 처리
@@ -353,25 +334,23 @@ public class MemberController {
         return ResponseEntity.noContent().build();
     }
 
-    /** 인증 성공 시 세션 ID를 교체해 세션 고정(fixation) 공격을 무력화한다. */
-    private void rotateSession(HttpServletRequest request) {
-        if (request == null) {
-            return;
-        }
-        if (request.getSession(false) == null) {
-            request.getSession(true);
-        }
-        try {
-            request.changeSessionId();
-        } catch (IllegalStateException noSession) {
-            // 세션이 없으면 교체할 것도 없다.
+    private void invalidateCurrentSession(HttpServletRequest request) {
+        HttpSession current = request.getSession(false);
+        if (current != null) {
+            try {
+                current.invalidate();
+            } catch (IllegalStateException alreadyInvalidated) {
+                // 레지스트리나 동시 요청이 이미 종료한 세션
+            }
         }
     }
 
-    private void registerSession(MemberDTO member, HttpSession session) {
-        if (member != null && session != null) {
-            sessionRegistry.register(member.getId(), session);
-        }
+    /** 이전 계정이나 비회원의 게시글 수정 권한 등 세션 속성을 새 로그인으로 넘기지 않는다. */
+    private void startAuthenticatedSession(HttpServletRequest request, MemberDTO member) {
+        invalidateCurrentSession(request);
+        HttpSession session = request.getSession(true);
+        session.setAttribute("member", member);
+        sessionRegistry.register(member.getId(), session);
     }
 
     /**
@@ -412,31 +391,11 @@ public class MemberController {
         return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).header("Retry-After", "600").body("");
     }
 
-    /** 외부 사이트에서 유도된 최상위 이동인지. Sec-Fetch-Site 가 없으면 Referer 로 판단하고, 둘 다 없으면 직접 입력으로 본다. */
-    static boolean isCrossSiteNavigation(HttpServletRequest request) {
-        String site = request.getHeader("Sec-Fetch-Site");
-        if (StringUtils.hasText(site)) {
-            return "cross-site".equalsIgnoreCase(site.trim());
-        }
-        String referer = request.getHeader("Referer");
-        if (!StringUtils.hasText(referer)) {
-            return false;
-        }
-        try {
-            String host = new URI(referer.trim()).getHost();
-            return host != null
-                    && !SITE_HOSTS.contains(host.toLowerCase(Locale.ROOT))
-                    && !host.equalsIgnoreCase(request.getServerName());
-        } catch (URISyntaxException e) {
-            return true;
-        }
-    }
-
     private static boolean isSameMemberId(MemberDTO authenticated, String targetId) {
         return authenticated != null
                 && StringUtils.hasText(authenticated.getId())
                 && StringUtils.hasText(targetId)
-                && authenticated.getId().trim().equals(targetId.trim());
+                && authenticated.getId().trim().equalsIgnoreCase(targetId.trim());
     }
 
     private String resolveSafeReturnPath(String referer) {

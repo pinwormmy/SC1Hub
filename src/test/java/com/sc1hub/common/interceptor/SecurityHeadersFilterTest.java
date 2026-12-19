@@ -28,6 +28,7 @@ class SecurityHeadersFilterTest {
         assertNotNull(csp);
         assertTrue(csp.contains("frame-ancestors 'self'"));
         assertTrue(csp.contains("object-src 'none'"));
+        assertTrue(csp.contains("form-action 'self'"));
         assertNotNull(response.getHeader("Strict-Transport-Security"));
         // 일반 페이지는 캐시 금지 표시를 붙이지 않는다.
         assertNull(response.getHeader("Cache-Control"));
@@ -35,7 +36,8 @@ class SecurityHeadersFilterTest {
 
     @Test
     void marksSensitivePagesNoStore() throws Exception {
-        for (String uri : new String[]{"/adminPage", "/myPage", "/modifyMyInfo",
+        for (String uri : new String[]{"/adminPage", "/myPage", "/modifyMyInfo", "/login", "/signUp",
+                "/checkUniqueId", "/checkUniqueNickName",
                 "/modifyMemberByAdmin", "/api/admin/chat/sanctions",
                 "/%61dminPage", "/adminPage;v=1", "/my%50age"}) {
             MockHttpServletRequest request = new MockHttpServletRequest("GET", uri);

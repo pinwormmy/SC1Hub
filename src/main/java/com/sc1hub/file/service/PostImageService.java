@@ -28,6 +28,7 @@ import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardOpenOption;
 import java.util.Iterator;
 import java.util.Locale;
 import java.util.UUID;
@@ -102,7 +103,7 @@ public class PostImageService {
         if (!targetPath.startsWith(basePath)) {
             throw new IllegalArgumentException("올바르지 않은 파일 이름입니다.");
         }
-        Files.write(targetPath, encoded.bytes);
+        Files.write(targetPath, encoded.bytes, StandardOpenOption.CREATE_NEW);
 
         String prefix = contextPath == null ? "" : contextPath;
         String url = prefix + "/uploadedImg/" + uid + "_" + fileName;

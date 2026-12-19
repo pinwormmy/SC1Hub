@@ -10,11 +10,14 @@ import org.springframework.util.StringUtils;
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
 import javax.imageio.stream.ImageInputStream;
+import javax.imageio.stream.MemoryCacheImageInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URI;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
@@ -296,13 +299,11 @@ public class UploadedImageDimensionInjector {
 
     private ImageDimension readImageDimensionFromDisk(UploadedImageRef ref) {
         Path imagePath = findUploadedImagePath(ref.uid, ref.fileName);
-        if (imagePath == null || !Files.isRegularFile(imagePath)) {
+        if (imagePath == null) {
             return null;
         }
-        try (ImageInputStream stream = ImageIO.createImageInputStream(imagePath.toFile())) {
-            if (stream == null) {
-                return null;
-            }
+        try (InputStream input = Files.newInputStream(imagePath, LinkOption.NOFOLLOW_LINKS);
+             ImageInputStream stream = new MemoryCacheImageInputStream(input)) {
             java.util.Iterator<ImageReader> readers = ImageIO.getImageReaders(stream);
             if (!readers.hasNext()) {
                 return null;

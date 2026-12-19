@@ -75,7 +75,7 @@ class LegacyPasswordMigrationTest {
 
         assertEquals(0, summary.upgraded());
         assertEquals(1, summary.skipped());
-        verify(memberMapper, never()).updatePassword(any());
+        verify(memberMapper).updatePasswordIfUnchanged(eq("plain"), eq("legacy-secret"), anyString());
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.sc1hub.common.exception;
 
 import com.sc1hub.board.support.InvalidBoardException;
+import com.sc1hub.member.service.WriterNicknameGuard;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindException;
@@ -19,6 +20,14 @@ import jakarta.servlet.http.HttpServletResponse;
 public class GlobalExceptionHandler {
 
     private static final String ERROR_ROBOTS = "noindex,nofollow,noarchive";
+
+    @ExceptionHandler(WriterNicknameGuard.LookupUnavailableException.class)
+    public String handleWriterLookupUnavailable(WriterNicknameGuard.LookupUnavailableException e,
+                                                Model model, HttpServletResponse response) {
+        response.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
+        prepareErrorModel(model, e.getMessage(), "/");
+        return "alert";
+    }
 
     @ExceptionHandler(ResourceNotFoundException.class)
     public String handleResourceNotFoundException(ResourceNotFoundException e, Model model,

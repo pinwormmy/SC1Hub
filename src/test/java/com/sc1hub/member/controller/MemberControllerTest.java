@@ -69,7 +69,7 @@ class MemberControllerTest {
         request.setParameter(MemberController.SIGNUP_HONEYPOT_FIELD, "http://spam.example");
         ExtendedModelMap model = new ExtendedModelMap();
 
-        String view = controller.submitSignUp(request, new MemberDTO(), new MockHttpSession(), model);
+        String view = controller.submitSignUp(request, new MemberDTO(), model);
 
         assertEquals("alert", view);
         verifyNoInteractions(memberService);
@@ -85,7 +85,7 @@ class MemberControllerTest {
         signup.setNickName("<script>alert(1)</script>");
         ExtendedModelMap model = new ExtendedModelMap();
 
-        String view = controller.submitSignUp(request, signup, new MockHttpSession(), model);
+        String view = controller.submitSignUp(request, signup, model);
 
         assertEquals("alert", view);
         verifyNoInteractions(memberService);
@@ -123,11 +123,12 @@ class MemberControllerTest {
         when(memberService.checkLoginData(credentials)).thenReturn(loggedIn);
         MockHttpSession session = new MockHttpSession();
 
-        String view = controller.submitLogin(new MockHttpServletRequest(), session, credentials,
-                new ExtendedModelMap());
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setSession(session);
+        String view = controller.submitLogin(request, session, credentials, new ExtendedModelMap());
 
         assertEquals("redirect:/", view);
-        assertEquals(loggedIn, session.getAttribute("member"));
+        assertEquals(loggedIn, request.getSession().getAttribute("member"));
         verify(loginAttemptGuard).reset("user");
     }
 
@@ -136,6 +137,8 @@ class MemberControllerTest {
         MockHttpServletRequest request = new MockHttpServletRequest();
         MockHttpSession session = new MockHttpSession();
         request.setSession(session);
+        session.setAttribute("pageBeforeLogin", "/boards/tipboard");
+        session.setAttribute("oldAccess", "previous-account");
         String beforeId = session.getId();
         MemberDTO credentials = new MemberDTO();
         credentials.setId("user");
@@ -143,10 +146,14 @@ class MemberControllerTest {
         loggedIn.setId("user");
         when(memberService.checkLoginData(credentials)).thenReturn(loggedIn);
 
-        controller.submitLogin(request, session, credentials, new ExtendedModelMap());
+        assertEquals("redirect:/boards/tipboard",
+                controller.submitLogin(request, session, credentials, new ExtendedModelMap()));
 
+        assertTrue(session.isInvalid());
+        assertNull(request.getSession().getAttribute("oldAccess"));
+        assertNull(request.getSession().getAttribute("pageBeforeLogin"));
         assertNotEquals(beforeId, request.getSession().getId(), "세션 고정 방지를 위해 로그인 시 세션 ID를 교체해야 한다");
-        verify(sessionRegistry).register("user", session);
+        verify(sessionRegistry).register("user", request.getSession());
     }
 
     @Test
@@ -219,6 +226,8 @@ class MemberControllerTest {
         authenticatedMember.setId("owner");
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("member", authenticatedMember);
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setSession(session);
         MemberDTO submitted = new MemberDTO();
         submitted.setId("another-member");
         submitted.setPw("new-password");
@@ -226,11 +235,14 @@ class MemberControllerTest {
         refreshed.setId("owner");
         when(memberService.checkLoginData(any(MemberDTO.class))).thenReturn(refreshed);
 
-        String view = controller.submitModifyMyInfo(submitted, "current-password", session, new ExtendedModelMap());
+        String view = controller.submitModifyMyInfo(submitted, "current-password", request, new ExtendedModelMap());
 
         assertEquals("redirect:/myPage", view);
         assertEquals("owner", submitted.getId());
-        assertEquals(refreshed, session.getAttribute("member"));
+        assertTrue(session.isInvalid());
+        assertEquals(refreshed, request.getSession().getAttribute("member"));
+        verify(sessionRegistry).invalidateMember("owner");
+        verify(sessionRegistry).register("owner", request.getSession());
         verify(memberService).submitModifyMyInfo(submitted);
     }
 
@@ -240,16 +252,18 @@ class MemberControllerTest {
         authenticatedMember.setId("owner");
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("member", authenticatedMember);
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setSession(session);
         MemberDTO submitted = new MemberDTO();
         submitted.setPw("new-password");
         when(memberService.checkLoginData(any(MemberDTO.class))).thenReturn(null);
 
         ExtendedModelMap model = new ExtendedModelMap();
-        assertEquals("alert", controller.submitModifyMyInfo(submitted, "wrong", session, model));
+        assertEquals("alert", controller.submitModifyMyInfo(submitted, "wrong", request, model));
         assertEquals(MemberController.CURRENT_PASSWORD_MISMATCH_MESSAGE, model.get("msg"));
         verify(loginAttemptGuard).recordFailure("owner");
 
-        assertEquals("alert", controller.submitModifyMyInfo(submitted, null, session, new ExtendedModelMap()));
+        assertEquals("alert", controller.submitModifyMyInfo(submitted, null, request, new ExtendedModelMap()));
         verify(memberService, never()).submitModifyMyInfo(any(MemberDTO.class));
         assertEquals(authenticatedMember, session.getAttribute("member"));
     }
@@ -270,39 +284,37 @@ class MemberControllerTest {
     }
 
     @Test
-    void logout_ignoresCrossSiteNavigation() {
-        MockHttpSession session = new MockHttpSession();
-        session.setAttribute("member", new MemberDTO());
-        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/logout");
-        request.addHeader("Sec-Fetch-Site", "cross-site");
+    void passwordChangeRevokesOldSessionsEvenIfReauthenticationFails() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        MemberDTO owner = new MemberDTO();
+        owner.setId("owner");
+        request.getSession().setAttribute("member", owner);
+        when(memberService.checkLoginData(any(MemberDTO.class))).thenReturn(owner).thenReturn(null);
 
-        assertEquals("redirect:/", controller.logout(request, session));
-        assertFalse(session.isInvalid());
+        String result = controller.submitModifyMyInfo(new MemberDTO(), "current", request, new ExtendedModelMap());
 
-        // Sec-Fetch-Site 가 없는 옛 브라우저는 Referer 로 판단한다.
-        MockHttpServletRequest legacy = new MockHttpServletRequest("GET", "/logout");
-        legacy.addHeader("Referer", "https://evil.example/trap");
-        assertEquals("redirect:/", controller.logout(legacy, session));
-        assertFalse(session.isInvalid());
+        assertEquals("redirect:/login", result);
+        assertNull(request.getSession(false));
+        verify(sessionRegistry).invalidateMember("owner");
+        verify(sessionRegistry, never()).register(any(), any());
     }
 
     @Test
-    void logout_invalidatesSessionForSameOriginAndDirectNavigation() {
-        MockHttpSession fromSite = new MockHttpSession();
-        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/logout");
-        request.addHeader("Sec-Fetch-Site", "same-origin");
-        assertEquals("redirect:/", controller.logout(request, fromSite));
-        assertTrue(fromSite.isInvalid());
+    void signupReplacesThePreviousSession() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        MockHttpSession previous = new MockHttpSession();
+        request.setSession(previous);
+        MemberDTO signup = new MemberDTO();
+        signup.setId("newuser");
+        MemberDTO member = new MemberDTO();
+        member.setId("newuser");
+        when(memberService.checkLoginData(signup)).thenReturn(member);
 
-        MockHttpSession typed = new MockHttpSession();
-        assertEquals("redirect:/", controller.logout(new MockHttpServletRequest("GET", "/logout"), typed));
-        assertTrue(typed.isInvalid());
+        assertEquals("redirect:/", controller.submitSignUp(request, signup, new ExtendedModelMap()));
 
-        MockHttpSession referred = new MockHttpSession();
-        MockHttpServletRequest legacy = new MockHttpServletRequest("GET", "/logout");
-        legacy.addHeader("Referer", "https://sc1hub.com/boards/funboard");
-        assertEquals("redirect:/", controller.logout(legacy, referred));
-        assertTrue(referred.isInvalid());
+        assertTrue(previous.isInvalid());
+        assertEquals(member, request.getSession().getAttribute("member"));
+        verify(sessionRegistry).register("newuser", request.getSession());
     }
 
     @Test
@@ -367,7 +379,7 @@ class MemberControllerTest {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("member", admin);
 
-        ResponseEntity<Map<String, Boolean>> response = controller.deleteMember("admin", session);
+        ResponseEntity<Map<String, Boolean>> response = controller.deleteMember("ADMIN", session);
 
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
         assertEquals(Boolean.FALSE, response.getBody().get("success"));

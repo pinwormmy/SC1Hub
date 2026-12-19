@@ -340,8 +340,10 @@ textarea { padding: 8px 12px; line-height: 1.5; }
 .super-top-menu ul { align-items: center; gap: 8px; }
 .super-top-menu ul li { margin: 0; font-size: 14px; }
 .super-top-menu ul li.login-status { color: var(--sc-text-dim); padding: 0 4px; }
-.super-top-menu a { display: inline-flex; align-items: center; min-height: 32px; padding: 5px 12px; border-radius: var(--sc-radius); font-weight: 500; }
-.super-top-menu a:hover { background: var(--sc-neutral-muted); }
+.super-top-menu form { margin: 0; }
+.super-top-menu .sc-logout { font: inherit; color: var(--sc-text); border: 0; background: transparent; box-shadow: none; }
+.super-top-menu a, .super-top-menu .sc-logout { display: inline-flex; align-items: center; min-height: 32px; padding: 5px 12px; border-radius: var(--sc-radius); font-weight: 500; }
+.super-top-menu a:hover, .super-top-menu .sc-logout:hover { background: var(--sc-neutral-muted); }
 .sc-signup-link { border: 1px solid var(--sc-btn-border); background: var(--sc-btn-bg); box-shadow: var(--sc-shadow-sm); }
 .navbar-wrapper .sc-signup-link:hover { background: var(--sc-btn-hover); border-color: var(--sc-accent-muted); }
 
@@ -859,7 +861,7 @@ body.sc-chat-fullscreen .sc-terminal-wrap { border: 0; border-radius: 0; }
     .super-top-menu ul { gap: 4px; }
     .super-top-menu ul li { font-size: 13px; margin: 0; }
     .super-top-menu ul li.login-status { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
-    .super-top-menu a { padding: 5px 8px; }
+    .super-top-menu a, .super-top-menu .sc-logout { padding: 5px 8px; }
     .sc-site-nav { gap: 4px; }
     .sc-site-nav a { padding: 6px 12px 10px; font-size: 14px; }
     .sc-home-intro { padding: 16px 0; }

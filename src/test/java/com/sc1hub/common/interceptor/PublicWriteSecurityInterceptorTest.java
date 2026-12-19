@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -42,10 +43,65 @@ class PublicWriteSecurityInterceptorTest {
     }
 
     private MockHttpServletRequest memberRequest(String path, MemberDTO member) {
-        MockHttpServletRequest request = new MockHttpServletRequest("POST", path);
+        MockHttpServletRequest request = sitePost(path);
         request.getSession().setAttribute("member", member);
+        return request;
+    }
+
+    private MockHttpServletRequest sitePost(String path) {
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", path);
         request.addHeader("Origin", "http://localhost");
         return request;
+    }
+
+    @Test
+    void authenticationRequiresSiteOriginEvenBeforeLoginAndDoesNotSanctionTheBrowser() throws Exception {
+        var guard = guard(true, true);
+        for (String path : new String[]{"/submitLogin", "/submitSignUp", "/logout"}) {
+            for (String origin : new String[]{null, "null", "https://outside.example",
+                    "http://localhost:8082", "http://localhost/path", "http://user@localhost"}) {
+                var request = new MockHttpServletRequest("POST", path);
+                if (origin != null) {
+                    request.addHeader("Origin", origin);
+                    request.addHeader("Referer", "http://localhost/login");
+                }
+                var response = new MockHttpServletResponse();
+                assertFalse(guard.preHandle(request, response, null), path);
+                assertEquals(403, response.getStatus());
+            }
+        }
+        var crossSite = memberRequest("/logout", member("user", 1));
+        crossSite.addHeader("Sec-Fetch-Site", "cross-site");
+        assertFalse(guard.preHandle(crossSite, new MockHttpServletResponse(), null));
+        verifyNoInteractions(tracker, moderation);
+    }
+
+    @Test
+    void guestSessionWritesAlsoRequireOrigin() throws Exception {
+        var request = new MockHttpServletRequest("POST", "/boards/funboard/submitModifyPost");
+        request.getSession();
+        var response = new MockHttpServletResponse();
+        assertFalse(guard(true, true).preHandle(request, response, null));
+        assertEquals(403, response.getStatus());
+        verifyNoInteractions(tracker, moderation);
+    }
+
+    @Test
+    void authenticationAcceptsMatchingProxyOriginOrRefererAndLogoutIgnoresRestrictions() throws Exception {
+        var guard = guard(false, false);
+        var logout = memberRequest("/logout", member("restricted", 1));
+        assertTrue(guard.preHandle(logout, new MockHttpServletResponse(), null));
+        verifyNoInteractions(moderation);
+
+        var proxied = new MockHttpServletRequest("POST", "/submitLogin");
+        proxied.setServerName("sc1hub.com");
+        proxied.setServerPort(8645);
+        proxied.addHeader("X-Forwarded-Proto", "https");
+        proxied.addHeader("Origin", "https://sc1hub.com");
+        assertTrue(guard.preHandle(proxied, new MockHttpServletResponse(), null));
+        var legacy = new MockHttpServletRequest("POST", "/submitLogin");
+        legacy.addHeader("Referer", "http://localhost/login?next=home");
+        assertTrue(guard.preHandle(legacy, new MockHttpServletResponse(), null));
     }
 
     @Test
@@ -54,18 +110,17 @@ class PublicWriteSecurityInterceptorTest {
         for (String path : new String[]{"/api/chat/messages", "/api/build-timer/feedback",
                 "/boards/funboard/submitPost", "/boards/tipboard/addComment", "/imageUpload",
                 "/submitSignUp", "/submitModifyMyInfo"}) {
-            var request = new MockHttpServletRequest("POST", path);
+            var request = sitePost(path);
             var response = new MockHttpServletResponse();
             assertFalse(guard.preHandle(request, response, null), path);
             assertEquals(503, response.getStatus());
             request.getSession().setAttribute("member", member("m", 1));
-            request.addHeader("Origin", "http://localhost");
             assertFalse(guard.preHandle(request, new MockHttpServletResponse(), null));
         }
         for (String path : new String[]{"/", "/api/chat/messages", "/boards/funboard/readPost"}) {
             assertTrue(guard.preHandle(new MockHttpServletRequest("GET", path), new MockHttpServletResponse(), null));
         }
-        assertTrue(guard.preHandle(new MockHttpServletRequest("POST", "/submitLogin"), new MockHttpServletResponse(), null));
+        assertTrue(guard.preHandle(sitePost("/submitLogin"), new MockHttpServletResponse(), null));
         assertTrue(guard.preHandle(new MockHttpServletRequest("POST", "/boards/funboard/showCommentList"), new MockHttpServletResponse(), null));
     }
 
@@ -113,7 +168,7 @@ class PublicWriteSecurityInterceptorTest {
         for (String path : new String[]{"/api/chat;probe=1/messages", "/%61pi/chat/messages",
                 "/submitSignUp;probe=1", "/submitSign%55p", "/imageUpload;probe=1",
                 "/boards;probe=1/funboard/submitPost", "/%62oards/funboard/submitPost"}) {
-            mvc.perform(post(URI.create(path))).andExpect(status().isServiceUnavailable());
+            mvc.perform(post(URI.create(path)).header("Origin", "http://localhost")).andExpect(status().isServiceUnavailable());
         }
     }
 
@@ -126,7 +181,7 @@ class PublicWriteSecurityInterceptorTest {
         assertTrue(guard(true, true).preHandle(new MockHttpServletRequest("POST", "/api/chat/messages"),
                 new MockHttpServletResponse(), null));
         // 가입은 비회원 쓰기 스위치와 무관하게 허용된다.
-        assertTrue(guard(true, false).preHandle(new MockHttpServletRequest("POST", "/submitSignUp"),
+        assertTrue(guard(true, false).preHandle(sitePost("/submitSignUp"),
                 new MockHttpServletResponse(), null));
     }
 
@@ -139,7 +194,7 @@ class PublicWriteSecurityInterceptorTest {
         assertFalse(guard.preHandle(write, response, null));
         assertEquals(403, response.getStatus());
 
-        var login = new MockHttpServletRequest("POST", "/submitLogin");
+        var login = sitePost("/submitLogin");
         login.addHeader("X-Real-IP", "203.0.113.9");
         assertFalse(guard.preHandle(login, new MockHttpServletResponse(), null));
     }
@@ -155,11 +210,11 @@ class PublicWriteSecurityInterceptorTest {
         assertFalse(guard.preHandle(mutedWrite, response, null));
         assertEquals(403, response.getStatus());
 
-        var blockedSignup = new MockHttpServletRequest("POST", "/submitSignUp");
+        var blockedSignup = sitePost("/submitSignUp");
         blockedSignup.addHeader("X-Forwarded-For", "203.0.113.9");
         assertFalse(guard.preHandle(blockedSignup, new MockHttpServletResponse(), null));
 
-        var blockedLogin = new MockHttpServletRequest("POST", "/submitLogin");
+        var blockedLogin = sitePost("/submitLogin");
         blockedLogin.addHeader("X-Forwarded-For", "203.0.113.9");
         assertFalse(guard.preHandle(blockedLogin, new MockHttpServletResponse(), null));
     }
@@ -208,11 +263,11 @@ class PublicWriteSecurityInterceptorTest {
     void signupIsRateLimitedPerClientAddress() throws Exception {
         var guard = guard(true, false);
         for (int i = 0; i < PublicWriteSecurityInterceptor.SIGNUPS_PER_IP_PER_HOUR; i++) {
-            var request = new MockHttpServletRequest("POST", "/submitSignUp");
+            var request = sitePost("/submitSignUp");
             request.addHeader("X-Forwarded-For", "203.0.113.7");
             assertTrue(guard.preHandle(request, new MockHttpServletResponse(), null));
         }
-        var request = new MockHttpServletRequest("POST", "/submitSignUp");
+        var request = sitePost("/submitSignUp");
         request.addHeader("X-Forwarded-For", "203.0.113.7");
         var response = new MockHttpServletResponse();
         assertFalse(guard.preHandle(request, response, null));

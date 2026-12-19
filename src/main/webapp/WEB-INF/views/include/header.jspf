@@ -23,7 +23,11 @@
                     </c:if>
                     <c:if test="${member != null}">
                         <li class="login-status"><c:out value="${member.nickName}"/>님</li>
-                        <li class="login-action"><a href="/logout">로그아웃</a></li>
+                        <li class="login-action">
+                            <form method="post" action="/logout">
+                                <button type="submit" class="sc-logout">로그아웃</button>
+                            </form>
+                        </li>
                         <li class="login-action"><a href="/myPage">회원정보</a></li>
                     </c:if>
                 </ul>

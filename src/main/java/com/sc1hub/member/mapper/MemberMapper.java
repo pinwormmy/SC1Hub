@@ -25,12 +25,13 @@ public interface MemberMapper {
 
     MemberDTO getMemberInfo(String id);
 
+    /** 비밀번호 검증에만 사용한다. 프로필·관리자 화면 조회는 getMemberInfo 를 쓴다. */
+    MemberDTO getMemberForAuthentication(String id);
+
     List<MemberDTO> getMemberList(PageDTO pageDTO);
 
     void submitModifyMemberByAdmin(MemberDTO memberDTO);
 
-
-    void updatePassword(MemberDTO member);
 
     /** BCrypt 접두사가 아닌 저장값을 가진 회원(id, pw 만). 일괄 승격 전용. */
     List<MemberDTO> selectLegacyPasswordMembers();

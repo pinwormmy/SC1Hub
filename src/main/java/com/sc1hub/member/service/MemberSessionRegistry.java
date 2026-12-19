@@ -3,6 +3,7 @@ package com.sc1hub.member.service;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Component;
 
+import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -16,11 +17,15 @@ public class MemberSessionRegistry {
 
     private final ConcurrentHashMap<String, Set<HttpSession>> sessionsByMember = new ConcurrentHashMap<>();
 
+    private String key(String memberId) {
+        return memberId.trim().toLowerCase(Locale.ROOT);
+    }
+
     public void register(String memberId, HttpSession session) {
         if (memberId == null || session == null) {
             return;
         }
-        sessionsByMember.compute(memberId, (key, existing) -> {
+        sessionsByMember.compute(key(memberId), (key, existing) -> {
             Set<HttpSession> sessions = existing != null ? existing : ConcurrentHashMap.newKeySet();
             sessions.add(session);
             return sessions;
@@ -31,7 +36,7 @@ public class MemberSessionRegistry {
         if (memberId == null || session == null) {
             return;
         }
-        sessionsByMember.computeIfPresent(memberId, (key, sessions) -> {
+        sessionsByMember.computeIfPresent(key(memberId), (key, sessions) -> {
             sessions.remove(session);
             return sessions.isEmpty() ? null : sessions;
         });
@@ -47,7 +52,7 @@ public class MemberSessionRegistry {
         if (memberId == null) {
             return;
         }
-        Set<HttpSession> sessions = sessionsByMember.remove(memberId);
+        Set<HttpSession> sessions = sessionsByMember.remove(key(memberId));
         if (sessions == null) {
             return;
         }

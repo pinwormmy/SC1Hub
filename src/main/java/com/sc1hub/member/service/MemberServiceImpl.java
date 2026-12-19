@@ -90,7 +90,7 @@ public class MemberServiceImpl implements MemberService {
                 || !StringUtils.hasText(memberDTO.getPw())) {
             return null;
         }
-        MemberDTO stored = memberMapper.getMemberInfo(memberDTO.getId());
+        MemberDTO stored = memberMapper.getMemberForAuthentication(memberDTO.getId());
         if (stored == null || !StringUtils.hasText(stored.getPw())) {
             passwordEncoder.matches(memberDTO.getPw(), DUMMY_BCRYPT_HASH);
             return null;
@@ -105,11 +105,14 @@ public class MemberServiceImpl implements MemberService {
             authenticated = MessageDigest.isEqual(
                     storedPassword.getBytes(StandardCharsets.UTF_8),
                     rawPassword.getBytes(StandardCharsets.UTF_8));
-            if (authenticated) {
-                MemberDTO upgrade = new MemberDTO();
-                upgrade.setId(stored.getId());
-                upgrade.setPw(passwordEncoder.encode(rawPassword));
-                memberMapper.updatePassword(upgrade);
+            // 일괄 승격과 동일한 길이 제한을 적용한다. 검증 도중 비밀번호가 바뀌면
+            // 새 비밀번호를 덮어쓰지 않고 이전 자격으로 세션도 발급하지 않는다.
+            if (authenticated && rawPassword.getBytes(StandardCharsets.UTF_8).length <= MAX_PASSWORD_BYTES) {
+                int updated = memberMapper.updatePasswordIfUnchanged(
+                        stored.getId(), storedPassword, passwordEncoder.encode(rawPassword));
+                if (updated != 1) {
+                    return null;
+                }
                 log.info("레거시 평문 비밀번호를 BCrypt로 승격했습니다. memberId={}", stored.getId());
             }
         }

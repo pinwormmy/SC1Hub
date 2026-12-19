@@ -74,38 +74,59 @@ class MemberServiceImplTest {
 
     @Test
     void bcryptMemberLogsInAndPasswordNeverLeavesTheService() throws Exception {
-        when(memberMapper.getMemberInfo(MEMBER_ID))
+        when(memberMapper.getMemberForAuthentication(MEMBER_ID))
                 .thenReturn(storedMember(passwordEncoder.encode(RAW_PASSWORD)));
 
         MemberDTO result = memberService.checkLoginData(loginAttempt(RAW_PASSWORD));
 
         assertNotNull(result);
         assertNull(result.getPw(), "세션에 올라가는 DTO는 해시조차 담지 않아야 한다");
-        verify(memberMapper, never()).updatePassword(any());
+        verify(memberMapper, never()).updatePasswordIfUnchanged(any(), any(), any());
     }
 
     @Test
     void legacyPlaintextMemberLogsInAndIsUpgradedToBcryptInPlace() throws Exception {
-        when(memberMapper.getMemberInfo(MEMBER_ID)).thenReturn(storedMember(RAW_PASSWORD));
+        when(memberMapper.getMemberForAuthentication(MEMBER_ID)).thenReturn(storedMember(RAW_PASSWORD));
+        when(memberMapper.updatePasswordIfUnchanged(eq(MEMBER_ID), eq(RAW_PASSWORD), anyString())).thenReturn(1);
 
         MemberDTO result = memberService.checkLoginData(loginAttempt(RAW_PASSWORD));
 
         assertNotNull(result);
-        ArgumentCaptor<MemberDTO> captor = ArgumentCaptor.forClass(MemberDTO.class);
-        verify(memberMapper).updatePassword(captor.capture());
-        String upgraded = captor.getValue().getPw();
+        ArgumentCaptor<String> captor = ArgumentCaptor.forClass(String.class);
+        verify(memberMapper).updatePasswordIfUnchanged(eq(MEMBER_ID), eq(RAW_PASSWORD), captor.capture());
+        String upgraded = captor.getValue();
         assertTrue(upgraded.startsWith("$2"), "승격된 저장값은 BCrypt여야 한다");
         assertTrue(passwordEncoder.matches(RAW_PASSWORD, upgraded));
         assertNull(result.getPw());
     }
 
     @Test
-    void wrongPasswordFailsForBothStorageFormats() throws Exception {
-        when(memberMapper.getMemberInfo(MEMBER_ID)).thenReturn(storedMember(RAW_PASSWORD));
-        assertNull(memberService.checkLoginData(loginAttempt("wrong-password")));
-        verify(memberMapper, never()).updatePassword(any());
+    void legacyLoginFailsIfTheCredentialChangedWhileUpgrading() throws Exception {
+        when(memberMapper.getMemberForAuthentication(MEMBER_ID)).thenReturn(storedMember(RAW_PASSWORD));
+        when(memberMapper.updatePasswordIfUnchanged(eq(MEMBER_ID), eq(RAW_PASSWORD), anyString())).thenReturn(0);
 
-        when(memberMapper.getMemberInfo(MEMBER_ID))
+        assertNull(memberService.checkLoginData(loginAttempt(RAW_PASSWORD)));
+    }
+
+    @Test
+    void legacyLoginDoesNotTruncateLongMultibytePasswordsOnUpgrade() throws Exception {
+        String password = "가".repeat(25);
+        when(memberMapper.getMemberForAuthentication(MEMBER_ID)).thenReturn(storedMember(password));
+
+        MemberDTO result = memberService.checkLoginData(loginAttempt(password));
+
+        assertNotNull(result);
+        assertNull(result.getPw());
+        verify(memberMapper, never()).updatePasswordIfUnchanged(any(), any(), any());
+    }
+
+    @Test
+    void wrongPasswordFailsForBothStorageFormats() throws Exception {
+        when(memberMapper.getMemberForAuthentication(MEMBER_ID)).thenReturn(storedMember(RAW_PASSWORD));
+        assertNull(memberService.checkLoginData(loginAttempt("wrong-password")));
+        verify(memberMapper, never()).updatePasswordIfUnchanged(any(), any(), any());
+
+        when(memberMapper.getMemberForAuthentication(MEMBER_ID))
                 .thenReturn(storedMember(passwordEncoder.encode(RAW_PASSWORD)));
         assertNull(memberService.checkLoginData(loginAttempt("wrong-password")));
     }
@@ -119,7 +140,7 @@ class MemberServiceImplTest {
         noId.setPw(RAW_PASSWORD);
         assertNull(memberService.checkLoginData(noId));
 
-        verify(memberMapper, never()).getMemberInfo(any());
+        verify(memberMapper, never()).getMemberForAuthentication(any());
     }
 
     @Test
@@ -265,7 +286,7 @@ class MemberServiceImplTest {
         PasswordEncoder spyEncoder = spy(passwordEncoder);
         MemberServiceImpl timingSafeService = new MemberServiceImpl(
                 memberMapper, spyEncoder, writerNicknameGuard, recommendationCleanup);
-        when(memberMapper.getMemberInfo(MEMBER_ID)).thenReturn(null);
+        when(memberMapper.getMemberForAuthentication(MEMBER_ID)).thenReturn(null);
 
         assertNull(timingSafeService.checkLoginData(loginAttempt("wrong-password")));
         verify(spyEncoder).matches(eq("wrong-password"), anyString());

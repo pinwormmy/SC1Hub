@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.sc1hub.member.dto.MemberDTO;
 import lombok.Data;
+import lombok.ToString;
 
 import java.util.Date;
 
@@ -20,6 +21,7 @@ public class CommentDTO {
     private String content;
     private String nickname;
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    @ToString.Exclude
     private String password;
     private boolean deletable;
     private boolean guestComment;

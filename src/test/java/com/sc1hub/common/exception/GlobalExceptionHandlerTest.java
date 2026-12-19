@@ -3,6 +3,7 @@ package com.sc1hub.common.exception;
 import com.sc1hub.board.support.BoardTitleNormalizer;
 import com.sc1hub.board.support.InvalidBoardException;
 import com.sc1hub.common.dto.PageDTO;
+import com.sc1hub.member.service.WriterNicknameGuard;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -27,6 +28,18 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 class GlobalExceptionHandlerTest {
+
+    @Test
+    void writerLookupFailureRequestsARetry() {
+        var response = new MockHttpServletResponse();
+        var model = new ExtendedModelMap();
+        var exception = new WriterNicknameGuard.LookupUnavailableException();
+        String view = new GlobalExceptionHandler().handleWriterLookupUnavailable(exception, model, response);
+
+        assertEquals("alert", view);
+        assertEquals(503, response.getStatus());
+        assertEquals(exception.getMessage(), model.get("msg"));
+    }
 
     @Test
     void handleResourceNotFoundException_returnsReal404() {

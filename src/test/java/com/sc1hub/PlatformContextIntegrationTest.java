@@ -2,24 +2,34 @@ package com.sc1hub;
 
 import com.sc1hub.buildtimer.controller.BuildTimerFeedbackAdminController;
 import com.sc1hub.buildtimer.controller.BuildTimerFeedbackController;
-import org.junit.jupiter.api.Test;
+import com.sc1hub.member.dto.MemberDTO;
+import com.sc1hub.member.mapper.MemberMapper;
+import com.sc1hub.member.service.MemberSessionRegistry;
 import org.apache.ibatis.session.SqlSessionFactory;
+import org.junit.jupiter.api.Test;
+import org.mybatis.spring.boot.autoconfigure.MybatisProperties;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
 import org.springframework.core.env.Environment;
-import org.mybatis.spring.boot.autoconfigure.MybatisProperties;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.transaction.annotation.Transactional;
 
 import static org.hamcrest.Matchers.containsString;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(properties = {
@@ -49,6 +59,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class PlatformContextIntegrationTest {
 
+    private static final String MEMBER_TABLE = "create table if not exists member (id varchar(20) primary key, "
+            + "pw varchar(100), nickname varchar(50), realname varchar(30), email varchar(100), phone varchar(50), "
+            + "grade int, reg_date timestamp)";
+
     @Autowired
     private ApplicationContext applicationContext;
 
@@ -63,6 +77,79 @@ class PlatformContextIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private MemberMapper memberMapper;
+
+    @Autowired
+    private MemberSessionRegistry sessionRegistry;
+
+    @Test
+    @Transactional
+    @Sql(statements = {MEMBER_TABLE,
+            "insert into member (id, pw, nickname, grade) values ('profiletest', 'original', 'tester', 1)"
+    })
+    void onlyAuthenticationReadsCredentialsAndAStaleUpgradeCannotOverwriteThem() {
+        MemberDTO profile = memberMapper.getMemberInfo("profiletest");
+        assertEquals("tester", profile.getNickName());
+        assertNull(profile.getPw());
+        assertEquals("original", memberMapper.getMemberForAuthentication("profiletest").getPw());
+        assertEquals(1, memberMapper.updatePasswordIfUnchanged("profiletest", "original", "changed"));
+        assertEquals(0, memberMapper.updatePasswordIfUnchanged("profiletest", "original", "stale"));
+        assertEquals("changed", memberMapper.getMemberForAuthentication("profiletest").getPw());
+    }
+
+    @Test
+    @Transactional
+    @Sql(statements = {MEMBER_TABLE,
+            "insert into member (id, pw, nickname, grade) values ('sessiontest', 'old-password', 'tester', 1)"
+    })
+    void loginAndPasswordChangeIssueFreshSessionsAndRevokeOtherDevices() throws Exception {
+        MockHttpSession guest = new MockHttpSession();
+        guest.setAttribute("pageBeforeLogin", "/boards/tipboard");
+        MockHttpSession otherDevice = new MockHttpSession();
+        sessionRegistry.register("sessiontest", otherDevice);
+
+        MvcResult login = mockMvc.perform(post("/submitLogin").session(guest)
+                        .header("Origin", "http://localhost")
+                        .param("id", "sessiontest").param("pw", "old-password"))
+                .andExpect(redirectedUrl("/boards/tipboard")).andReturn();
+        MockHttpSession first = (MockHttpSession) login.getRequest().getSession(false);
+        assertTrue(guest.isInvalid());
+        assertFalse(otherDevice.isInvalid());
+        assertNotNull(first);
+        assertNull(((MemberDTO) first.getAttribute("member")).getPw());
+
+        MvcResult change = mockMvc.perform(post("/submitModifyMyInfo").session(first)
+                        .header("Origin", "http://localhost").param("nickName", "tester")
+                        .param("currentPw", "old-password").param("pw", "new-password"))
+                .andExpect(redirectedUrl("/myPage")).andReturn();
+        assertTrue(first.isInvalid());
+        assertTrue(otherDevice.isInvalid());
+        MockHttpSession refreshed = (MockHttpSession) change.getRequest().getSession(false);
+        assertNotNull(refreshed);
+        assertEquals("sessiontest", ((MemberDTO) refreshed.getAttribute("member")).getId());
+        sessionRegistry.invalidateMember("sessiontest");
+        assertTrue(refreshed.isInvalid());
+    }
+
+    @Test
+    void logoutRequiresASameOriginPostAndNeverCachesTheResponse() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        MemberDTO member = new MemberDTO();
+        member.setId("tester");
+        session.setAttribute("member", member);
+        mockMvc.perform(get("/logout").session(session)).andExpect(status().isMethodNotAllowed());
+        mockMvc.perform(post("/logout").session(session)).andExpect(status().isForbidden());
+        mockMvc.perform(post("/logout").session(session).header("Origin", "https://outside.example"))
+                .andExpect(status().isForbidden());
+        assertFalse(session.isInvalid());
+
+        mockMvc.perform(post("/logout").session(session).header("Origin", "http://localhost"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(header().string("Cache-Control", "no-store"));
+        assertTrue(session.isInvalid());
+    }
 
     @Test
     void applicationContextStartsOnTheUpgradedPlatform() {

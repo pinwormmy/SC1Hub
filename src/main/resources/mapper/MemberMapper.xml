@@ -31,14 +31,22 @@
         where id=#{id}
     </update>
 
+    <sql id="profileColumns">id, nickname, realname, email, phone, grade, reg_date</sql>
+
     <select id="getMemberInfo" resultType="com.sc1hub.member.dto.MemberDTO">
-        select *
+        select <include refid="profileColumns" />
+        from member
+        where id=#{id}
+    </select>
+
+    <select id="getMemberForAuthentication" resultType="com.sc1hub.member.dto.MemberDTO">
+        select <include refid="profileColumns" />, pw
         from member
         where id=#{id}
     </select>
 
     <select id="getMemberList" resultType="com.sc1hub.member.dto.MemberDTO">
-        select id, nickname, realname, email, phone, grade, reg_date
+        select <include refid="profileColumns" />
         from member
         where <include refid="searchKeyword" />
         order by reg_date desc, id desc
@@ -63,12 +71,6 @@
         where id=#{id}
     </update>
 
-
-    <update id="updatePassword">
-        update member
-        set pw=#{pw}
-        where id=#{id}
-    </update>
 
     <select id="selectLegacyPasswordMembers" resultType="com.sc1hub.member.dto.MemberDTO">
         select id, pw from member

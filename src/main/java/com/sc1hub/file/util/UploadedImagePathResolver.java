@@ -6,6 +6,7 @@ import org.springframework.util.StringUtils;
 import java.io.IOException;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -45,7 +46,7 @@ public final class UploadedImagePathResolver {
                 continue;
             }
             try {
-                if (Files.isRegularFile(targetPath)) {
+                if (Files.isRegularFile(targetPath, LinkOption.NOFOLLOW_LINKS)) {
                     return targetPath;
                 }
             } catch (InvalidPathException e) {
@@ -87,7 +88,7 @@ public final class UploadedImagePathResolver {
             while (iterator.hasNext()) {
                 Path candidate = iterator.next();
                 String name = candidate.getFileName() == null ? "" : candidate.getFileName().toString();
-                if (!name.startsWith(prefix) || !Files.isRegularFile(candidate)) {
+                if (!name.startsWith(prefix) || !Files.isRegularFile(candidate, LinkOption.NOFOLLOW_LINKS)) {
                     continue;
                 }
 

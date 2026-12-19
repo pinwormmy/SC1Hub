@@ -24,9 +24,9 @@ import java.nio.charset.StandardCharsets;
 public class SecurityHeadersFilter extends OncePerRequestFilter {
 
     // 인라인 스크립트와 애드센스·유튜브 임베드를 쓰는 사이트라 script-src 는 걸지 않는다.
-    // 대신 프레이밍/베이스태그/플러그인만 잠그고 혼합 콘텐츠는 자동 승격시킨다.
+    // 폼 제출은 사이트 내부로만 허용한다.
     private static final String CONTENT_SECURITY_POLICY =
-            "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests";
+            "frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests";
     private static final String PERMISSIONS_POLICY = "geolocation=(), microphone=(), camera=()";
 
     @Override
@@ -39,7 +39,7 @@ public class SecurityHeadersFilter extends OncePerRequestFilter {
         response.setHeader("Permissions-Policy", PERMISSIONS_POLICY);
         // 브라우저는 평문 HTTP 응답의 HSTS 는 무시하므로 항상 실어도 안전하다(HTTPS 방문자만 적용).
         response.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
-        if (isSensitivePath(request)) {
+        if (!("GET".equals(request.getMethod()) || "HEAD".equals(request.getMethod())) || isSensitivePath(request)) {
             response.setHeader("Cache-Control", "no-store");
         }
         filterChain.doFilter(request, response);
@@ -57,6 +57,10 @@ public class SecurityHeadersFilter extends OncePerRequestFilter {
         String normalized = normalizePath(path);
         return normalized.startsWith("/adminPage")
                 || normalized.startsWith("/modifyMemberByAdmin")
+                || normalized.equals("/login")
+                || normalized.equals("/signUp")
+                || normalized.equals("/checkUniqueId")
+                || normalized.equals("/checkUniqueNickName")
                 || normalized.equals("/myPage")
                 || normalized.equals("/modifyMyInfo")
                 || normalized.startsWith("/api/admin/");

@@ -21,13 +21,16 @@ import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URI;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -141,10 +144,12 @@ public class UploadController {
 
     private void writeImageResponse(Path targetPath, HttpServletRequest request, HttpServletResponse response,
             String uid, String decodedFileName, boolean allowRedirectFallback) {
-        if (Files.isRegularFile(targetPath)) {
+        if (Files.isRegularFile(targetPath, LinkOption.NOFOLLOW_LINKS)) {
             try {
-                long fileSize = Files.size(targetPath);
-                long lastModified = Files.getLastModifiedTime(targetPath).toMillis();
+                BasicFileAttributes attributes = Files.readAttributes(targetPath, BasicFileAttributes.class,
+                        LinkOption.NOFOLLOW_LINKS);
+                long fileSize = attributes.size();
+                long lastModified = attributes.lastModifiedTime().toMillis();
                 String probedType = Files.probeContentType(targetPath);
                 String normalizedType = probedType == null ? "" : probedType.trim().toLowerCase(Locale.ROOT);
                 boolean inlineImage = ALLOWED_IMAGE_CONTENT_TYPES.contains(normalizedType);
@@ -163,11 +168,19 @@ public class UploadController {
                 if (fileSize <= Integer.MAX_VALUE) {
                     response.setContentLength((int) fileSize);
                 }
-                try (ServletOutputStream out = response.getOutputStream()) {
-                    Files.copy(targetPath, out);
+                // 경로를 확인한 뒤 파일이 교체되더라도 링크를 따라가지 않는다.
+                try (InputStream input = Files.newInputStream(targetPath, LinkOption.NOFOLLOW_LINKS);
+                     ServletOutputStream out = response.getOutputStream()) {
+                    input.transferTo(out);
                     out.flush();
                 }
             } catch (IOException e) {
+                if (!response.isCommitted()) {
+                    response.resetBuffer();
+                    response.setHeader("Cache-Control", "no-store");
+                    response.setContentLength(0);
+                    response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+                }
                 log.error("Failed to load uploaded image. path={}", targetPath, e);
             }
         } else {
