@@ -25,7 +25,7 @@
                         <c:forEach var="item" items="${tools}">
                             <a href="/tools/${item.slug}"><small>${item.category}</small><strong>${item.title}</strong><span>${item.description}</span></a>
                         </c:forEach>
-                        <a href="/skill-test"><small>실력 진단</small><strong>스타 실력 테스트</strong><span>퀴즈와 컨트롤 실습으로 친구에게 도전하세요.</span></a>
+                        <a href="/skill-test"><small>실력 진단</small><strong>스타 실력 테스트</strong><span>주종족을 고르고 종족전별 퀴즈와 컨트롤 실습에 도전하세요.</span></a>
                         <a href="/build-timer"><small>연습</small><strong>빌드 타이머</strong><span>인구수에 맞춰 다음 단계를 확인하고 실전처럼 연습하세요.</span></a>
                         <a href="/keyboard-test"><small>장비 점검</small><strong>키보드 테스트</strong><span>부대 지정과 생산 키의 동시 입력을 확인하세요.</span></a>
                     </nav>

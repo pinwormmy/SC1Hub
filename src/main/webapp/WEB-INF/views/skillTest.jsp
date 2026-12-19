@@ -16,9 +16,17 @@
                 <div class="st-copy">
                     <div class="st-label">SC1HUB &nbsp; / &nbsp; SKILL TEST</div>
                     <h1>스타 실력 테스트</h1>
-                    <p>빌드는 머리에, 컨트롤은 손끝에.<br>내 스타 실력은 과연 몇 등급일까?</p>
-                    <p class="st-invite" id="stInvite" hidden></p>
-                    <button type="button" class="st-primary" id="stStart" disabled>테스트 시작 <span aria-hidden="true">→</span></button>
+                    <p>내 종족으로 세 종족을 모두 상대해 보세요.</p>
+                    <p class="st-invite" id="stInvite" role="status" hidden></p>
+                    <fieldset class="st-races" id="stRaces">
+                        <legend>주종족을 선택하세요</legend>
+                        <div>
+                            <label><input type="radio" name="race" value="t" required><span>테란</span></label>
+                            <label><input type="radio" name="race" value="z" required><span>저그</span></label>
+                            <label><input type="radio" name="race" value="p" required><span>프로토스</span></label>
+                        </div>
+                    </fieldset>
+                    <button type="button" class="st-primary" id="stStart" disabled><span id="stStartLabel">테스트 시작</span> <span aria-hidden="true">→</span></button>
                     <noscript>테스트를 시작하려면 자바스크립트를 켜 주세요.</noscript>
                     <div class="st-meta">약 3분 &nbsp; · &nbsp; 퀴즈 9문제 &nbsp; · &nbsp; 실습 2개</div>
                 </div>
@@ -73,6 +81,7 @@
         </main>
     </div>
 </div>
+<script src="/js/skill-test-core.js?v=${applicationScope.assetVersion}" defer></script>
 <script type="module" src="/js/skill-test.js?v=${applicationScope.assetVersion}"></script>
 <%@include file="./include/footer.jspf" %>
 </body>

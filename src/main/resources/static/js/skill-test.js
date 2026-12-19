@@ -3,73 +3,17 @@ const intro = document.getElementById('stIntro');
 const stage = document.getElementById('stStage');
 const start = document.getElementById('stStart');
 
-const areas = ['빌드 이해도', '상황 판단력', '운영 능력', '컨트롤'];
-// SC1Hub 빌드 타이머(builds.json)의 추천 순서 기준. 첫 보기가 정답이며 표시할 때 섞는다.
-const questions = [
-    {
-        area: 0, build: 'tvz-2barracks-academy',
-        title: '테저전 투배럭 아카, 9서플 → 11배럭 다음은?',
-        options: ['15 앞마당 커맨드', '15 팩토리', '13 두 번째 배럭', '12 가스'],
-        reason: '원배럭 더블로 출발해요. 15에 앞마당을 짓고 16서플 → 18배럭 → 22가스 → 23아카데미로 이어갑니다.'
-    },
-    {
-        area: 0, build: 'zvt-2hatch-muta',
-        title: '저테전 투해처리 뮤탈, 12앞마당 이후 순서는?',
-        options: ['스포닝 풀 → 가스 → 레어 → 스파이어', '가스 → 레어 → 스포닝 풀 → 스파이어',
-            '스포닝 풀 → 세 번째 해처리 → 가스 → 레어', '가스 → 스포닝 풀 → 스파이어 → 레어'],
-        reason: '12해처리 → 11풀 → 10가스 순서예요. 저글링을 확보하고 15레어, 23스파이어로 뮤탈을 준비합니다.'
-    },
-    {
-        area: 0, build: 'pvt-23nexus',
-        title: '프테전 23넥에서 첫 드라군을 찍었습니다. 사업은 언제 누를까요?',
-        options: ['두 번째 드라군 전에', '두 번째 드라군 직후', '넥서스를 지은 직후', '로보틱스를 지은 뒤'],
-        reason: '16드라군 → 19사거리 업그레이드 → 21드라군 → 23넥서스 순서입니다.'
-    },
-    {
-        area: 1, build: 'pvz-forge-double-vs-9pool',
-        title: '포지 더블을 준비하는데 상대가 9풀입니다. 넥서스보다 먼저 지을 건?',
-        options: ['포톤 캐논 2개', '게이트웨이 2개', '어시밀레이터', '포톤 캐논 없이 바로 넥서스'],
-        reason: '9풀은 첫 저글링이 빨라요. 13에 캐논 두 개를 먼저 짓고 넥서스로 이어갑니다. 오버풀 상대라면 넥서스를 먼저 짓는 순서도 있어요.'
-    },
-    {
-        area: 1, build: 'pvt-23nexus',
-        title: '23넥 이후 정찰해 보니 테란 앞마당이 비었고 본진엔 팩토리가 두 개입니다. 먼저 대비할 것은?',
-        options: ['투팩 압박에 맞춰 3게이트 확보', '상대 트리플에 맞춰 바로 세 번째 넥서스', '게이트 추가보다 아비터 테크 우선', '드라군 생산을 멈추고 프로브에 집중'],
-        reason: '앞마당 대신 병력에 투자했을 가능성이 큽니다. 게이트를 늘리고 드라군을 모아 첫 진출부터 버텨요.'
-    },
-    {
-        area: 1, build: 'pvt-23nexus', map: true,
-        title: '미니맵에 적 드랍쉽이 보입니다. 주력은 중앙에 있고 본진은 비었습니다. 어디로 드라군을 보낼까요?',
-        options: ['본진 미네랄 뒤쪽', '앞마당 입구', '중앙의 주력 병력 옆', '상대 앞마당'],
-        reason: '드랍쉽이 중앙을 돌아 본진 뒤로 향하고 있어요. 드라군 일부를 예상 하차 지점에 미리 보내고 주력은 중앙을 지킵니다.'
-    },
-    {
-        area: 2, build: 'zvp-5hatch-hydra',
-        title: '저프전 5해처리 히드라 운영 중입니다. 초반 커세어와 뒤이은 발업 질럿에 각각 어떻게 대응할까요?',
-        options: ['스커지로 커세어 견제 → 히드라 확보', '스커지로 커세어 견제 → 드론만 보충', '히드라 덴보다 뮤탈 다수 확보', '스파이어를 생략하고 바로 럴커 전환'],
-        reason: '스커지 한 알로 커세어를 견제하고 히드라를 10기 이상 모아 발업 질럿을 받아내는 흐름입니다.'
-    },
-    {
-        area: 2, build: 'tvt-standard',
-        title: '테테전에서 속업 벌처와 마인으로 중앙을 장악했습니다. 수비가 안정됐을 때 자원 격차를 벌릴 다음 수는?',
-        options: ['삼룡이에 커맨드 추가', '멀티를 미루고 투스타 레이스 전환', 'SCV 생산을 끊고 팩토리부터 추가', '중앙을 비우고 전 병력으로 본진 수비'],
-        reason: '센터를 잡아 상대 진출이 늦어지면 그 시간을 세 번째 자원 기지 확보에 씁니다. 빠른 투팩에 밀리면 먼저 탱크와 시즈모드로 버텨야 해요.'
-    },
-    {
-        area: 2, build: 'zvt-2hatch-muta',
-        title: '투해처리 뮤탈로 시간을 벌었습니다. 테란의 바이오닉 진출을 막으며 하이브로 넘어가려면?',
-        options: ['히드라 덴과 럴커를 준비한 뒤 하이브', '럴커를 건너뛰고 바로 울트라리스크', '추가 멀티 없이 뮤탈만 계속 생산', '앞마당 가스를 포기하고 저글링만 생산'],
-        reason: '뮤탈로 흔드는 동안 멀티와 히드라 덴을 준비해요. 럴커로 진출로를 좁히고 퀸즈 네스트 → 하이브 → 디파일러로 이어갑니다.'
-    }
-];
+const racesField = document.getElementById('stRaces');
+const startLabel = document.getElementById('stStartLabel');
+const inviteText = document.getElementById('stInvite');
+const { races, isRace, questionsFor, matchupName, average, scoresFor, parseInvite, inviteHash, validHistory, addResult } = scSkill;
 
+const areas = ['빌드 이해도', '상황 판단력', '운영 능력', '컨트롤'];
 const drills = ['조준 정확도', '단축키 반응'];
 const commands = { A: '공격', S: '정지', H: '위치 사수', P: '순찰' };
-const total = questions.length + drills.length;
 const answers = [];
 const records = [];
-let friend;
-const average = values => Math.round(values.reduce((sum, n) => sum + n, 0) / values.length);
+let race, questions, friend;
 const grade = score => score >= 90 ? 'S' : score >= 80 ? 'A' : score >= 70 ? 'B' : score >= 60 ? 'C' : score >= 50 ? 'D' : 'E';
 
 function track(event) {
@@ -83,38 +27,42 @@ function display(html) {
 }
 
 function progress(label, index) {
-    return `<div class="st-status"><strong>${label}</strong><span>${index + 1} / ${total}</span></div>
+    const total = questions.length + drills.length;
+    return `<div class="st-status"><strong>${races[race]} · ${label}</strong><span>${index + 1} / ${total}</span></div>
         <progress aria-label="테스트 진행 상황" value="${index + 1}" max="${total}"></progress>`;
 }
 
-function minimap() {
-    return `<svg class="st-map" viewBox="0 0 330 146" role="img" aria-label="적 드랍쉽이 왼쪽 위에서 오른쪽으로 이동 중입니다. 오른쪽 위에는 본진 미네랄, 오른쪽 아래에는 앞마당이 있습니다.">
+function minimap(enemy) {
+    const lower = enemy === '셔틀';
+    const army = enemy === '커세어' ? '히드라' : '주력';
+    const description = `적 ${enemy} 이동 경로는 왼쪽 ${lower ? '아래' : '위'}에서 오른쪽입니다. 오른쪽 위에는 본진, 오른쪽 아래에는 앞마당, 중앙에는 ${army} 부대가 있습니다.`;
+    return `<svg class="st-map" viewBox="0 0 330 146" role="img" aria-label="${description}">
         <path fill="#193959" d="M0 0H102L76 38L30 47L0 80ZM330 0V146H205L222 123L207 102L240 70L224 37L257 0Z"/>
         <path stroke="#3a5b73" fill="none" d="M15 146L124 55L182 55L210 86L163 146M0 96L48 61L76 70M242 146L263 124L264 86L330 86"/>
         <g fill="#57dfec"><rect x="269" y="34" width="14" height="14"/><rect x="244" y="100" width="12" height="12"/>
         <path d="M124 72h7v7h-7zM136 65h7v7h-7zM136 79h7v7h-7zM148 72h7v7h-7z"/></g>
-        <path d="M245 16H307" stroke="#6badff" stroke-width="9" stroke-dasharray="6 3"/>
-        <path d="M24 18H211" stroke="#ff995a" stroke-width="2" stroke-dasharray="5 4"/>
-        <path d="M224 18L209 11V25ZM126 18L103 7L108 18L103 29Z" fill="#ff995a"/>
-        <g fill="#e6f5ff" font-size="13" text-anchor="middle"><text x="114" y="44" fill="#ffb887">적 드랍쉽</text>
-        <text x="276" y="66">본진</text><text x="250" y="130">앞마당</text><text x="139" y="106">주력</text></g>
+        <path d="M245 16H307M236 130H298" stroke="#6badff" stroke-width="9" stroke-dasharray="6 3"/>
+        <g transform="translate(0 ${lower ? 110 : 0})">
+            <path d="M24 18H211" stroke="#ff995a" stroke-width="2" stroke-dasharray="5 4"/>
+            <path d="M224 18L209 11V25ZM126 18L103 7L108 18L103 29Z" fill="#ff995a"/>
+        </g>
+        <g fill="#e6f5ff" font-size="13" text-anchor="middle">
+            <text x="75" y="${lower ? 109 : 44}" fill="#ffb887">적 ${enemy}</text>
+            <text x="276" y="66">본진</text><text x="284" y="110">앞마당</text><text x="139" y="106">${army}</text>
+        </g>
     </svg>`;
 }
 
 function question(index) {
     const q = questions[index];
-    const options = q.options.map((_, i) => i);
-    for (let i = options.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [options[i], options[j]] = [options[j], options[i]];
-    }
-    display(`${progress(areas[q.area], index)}
+    const options = q.order;
+    display(`${progress(matchupName(q.matchup) + ' · ' + areas[q.area], index)}
         <h2 tabindex="-1">${q.title}</h2>
-        ${index === 0 ? '<p>빌드 순서는 SC1Hub 빌드 타이머의 추천 순서를 기준으로 합니다.</p>' : ''}
-        ${q.map ? minimap() : ''}
+        ${index === 0 ? '<p>빌드 순서는 SC1Hub 빌드 타이머와 공략을 기준으로 합니다.</p>' : ''}
+        ${q.map ? minimap(q.map) : ''}
         <div class="st-options">${options.map((n, i) => `<button aria-pressed="false"><span>${i + 1}</span>${q.options[n]}</button>`).join('')}</div>
         <div class="st-actions">
-            <button id="stBack">${index ? '이전 문제' : '처음으로'}</button>
+            <button id="stBack">${index ? '이전 문제' : '종족 변경'}</button>
             <button id="stNext" class="st-primary" disabled>${index === questions.length - 1 ? '실습으로' : '다음 문제'} →</button>
         </div>`);
     const next = stage.querySelector('#stNext');
@@ -129,7 +77,6 @@ function question(index) {
     stage.querySelector('#stBack').onclick = () => {
         if (index) return question(index - 1);
         showIntro();
-        start.focus();
     };
     next.onclick = () => index + 1 === questions.length ? prepare(0) : question(index + 1);
 }
@@ -270,11 +217,7 @@ function finishDrill(index, times) {
 const storageKey = 'sc1hub.skill.v1';
 function historyScores() {
     try {
-        const entries = JSON.parse(localStorage.getItem(storageKey));
-        if (Array.isArray(entries)) return entries.filter(entry =>
-            Number.isSafeInteger(entry?.date) && entry.date > 0 && entry.date < 8640000000000000 &&
-            Array.isArray(entry.scores) && entry.scores.length === 4 &&
-            entry.scores.every(x => Number.isInteger(x) && x >= 0 && x <= 100)).slice(0, 10);
+        return validHistory(JSON.parse(localStorage.getItem(storageKey)));
     } catch { /* Private browsing or damaged data. */ }
     return [];
 }
@@ -282,10 +225,10 @@ function historyScores() {
 function historyTable(entries) {
     if (!entries.length) return '';
     return `<details class="st-history"><summary>이 기기의 최근 기록 · ${entries.length}회</summary>
-        <table><thead><tr><th>날짜</th><th>총점</th><th>빌드</th><th>판단</th><th>운영</th><th>컨트롤</th></tr></thead>
-        <tbody>${entries.map(({ date, scores }) => {
+        <table><thead><tr><th>종족 / 날짜</th><th>총점</th><th>빌드</th><th>판단</th><th>운영</th><th>컨트롤</th></tr></thead>
+        <tbody>${entries.map(({ date, race, scores }) => {
             const d = new Date(date);
-            return `<tr><td>${d.getMonth() + 1}/${d.getDate()} <small>${d.toTimeString().slice(0, 5)}</small></td><td><b>${average(scores)}</b></td>${scores.map(n => `<td>${n}</td>`).join('')}</tr>`;
+            return `<tr><td><span class="st-race-name">${races[race] ?? '종합'}</span>${d.getMonth() + 1}/${d.getDate()} <small>${d.toTimeString().slice(0, 5)}</small></td><td><b>${average(scores)}</b></td>${scores.map(n => `<td>${n}</td>`).join('')}</tr>`;
         }).join('')}</tbody></table>
         <button class="st-clear">기록 지우기</button></details>`;
 }
@@ -317,14 +260,16 @@ function comparison(label, scores, other) {
     return `${label} ${average(other)}점 · ${diff === 0 ? '동점' : (diff > 0 ? '+' : '') + diff + '점'}`;
 }
 
+function studyLink(q) {
+    const href = q.build ? '/build-timer?build=' + q.build : `/boards/${q.matchup[0]}vs${q.matchup[2]}board/readPost?postNum=${q.guide}`;
+    const label = q.build ? '빌드 순서와 원문 공략 보기' : matchupName(q.matchup) + ' 공략 보기';
+    return `<a target="_blank" rel="noopener" href="${href}">${label} ↗</a>`;
+}
+
 function finish() {
-    const scores = areas.slice(0, 3).map((_, i) => average(questions.flatMap((q, n) =>
-        q.area === i ? [answers[n] === 0 ? 100 : 0] : [])));
-    scores.push(average(records.map(r => r.score)));
+    const scores = scoresFor(questions, answers, records);
     const score = average(scores);
-    const previous = historyScores();
-    const best = Math.max(score, ...previous.slice(0, 9).map(entry => average(entry.scores)));
-    const entries = [{ date: Date.now(), scores }, ...previous].slice(0, 10);
+    const { entries, last, best } = addResult(historyScores(), race, scores);
     let saved = false;
     try {
         localStorage.setItem(storageKey, JSON.stringify(entries));
@@ -335,41 +280,43 @@ function finish() {
     const practice = wrong.find(q => q.area === weakest);
     const [nextUrl, nextLabel] = [
         ['challenge', '7일 빌드 연습 시작하기'],
-        [practice?.build === 'pvz-forge-double-vs-9pool' ? 'wall-in' : 'scout', practice?.build === 'pvz-forge-double-vs-9pool'
-            ? '맵별 심시티 사진 보기' : '정찰 단서로 빌드 판독하기'],
+        practice?.build === 'pvz-forge-double-vs-9pool'
+            ? ['wall-in', '맵별 심시티 사진 보기']
+            : ['scout/' + practice?.matchup, '정찰 단서로 빌드 판독하기'],
         ['replay', '리플레이로 내 멀티 타이밍 확인하기'],
         ['gear', '프로게이머 장비와 감도 비교하기']
     ][weakest];
     display(`<div class="st-result">
             <div class="st-grade">${grade(score)}</div>
-            <div><div class="st-label">SC1HUB &nbsp; / &nbsp; ${score}점</div>
+            <div><div class="st-label">${races[race]} &nbsp; / &nbsp; ${score}점</div>
             <h2 tabindex="-1">${profile(scores)}</h2>
-            ${friend ? `<p>${comparison('친구', scores, friend)}</p>` : ''}
-            ${previous.length ? `<p class="st-previous">${comparison('직전 기록', scores, previous[0].scores)} · 최근 최고 ${best}점</p>` : ''}
+            ${friend ? `<p>${comparison('친구 ' + (races[friend.race] ?? '종합'), scores, friend.scores)}</p>` : ''}
+            ${last ? `<p class="st-previous">${comparison(races[race] + ' 직전 기록', scores, last.scores)} · 최근 최고 ${best}점</p>` : ''}
             </div>
         </div>
         <div class="st-scores">${scores.map((value, i) => `<div>
             <span>${areas[i]}</span><meter aria-label="${areas[i]}" min="0" max="100" value="${value}"></meter>
-            <b>${value}</b>${friend ? `<span>친구 ${friend[i]}</span>` : ''}
+            <b>${value}</b>${friend ? `<span>친구 ${friend.scores[i]}</span>` : ''}
         </div>`).join('')}</div>
         ${records.map(r => `<p class="st-record">${r.summary} · ${r.score}점</p>`).join('')}
         <div class="st-actions">
             <button class="st-primary" id="stShare">친구에게 도전장 보내기</button>
-            <button id="stSave">이미지 저장</button><button id="stRetry">다시 도전</button>
+            <button id="stSave">이미지 저장</button><button id="stRetry">${races[race]} 재도전</button>
+            <button id="stChangeRace">종족 변경</button>
         </div>
         <p id="stFeedback" role="status"></p>
         <h3>${scores[weakest] === 100 ? '전 영역 만점!' : areas[weakest] + ' 연습 포인트'}</h3>
-        ${practice ? `<p>${practice.reason}</p><a target="_blank" rel="noopener" href="/build-timer?build=${practice.build}">이 빌드로 타이머 연습 ↗</a>` :
+        ${practice ? `<p>${practice.reason}</p>${studyLink(practice)}` :
             `<p>${records[0].score < records[1].score ? '표적 중앙을 보고 한 번씩만 눌러 정확도부터 올려 보세요.' : '공격 A, 정지 S, 위치 사수 H, 순찰 P를 번갈아 눌러 보세요.'}</p>
             <a target="_blank" rel="noopener" href="/keyboard-test">키보드 입력 점검 ↗</a>`}
         <p>${score < 100 ? `<a href="/tools/${nextUrl}">${nextLabel} →</a>　` : ''}
             <a href="/tools/daily-quiz">오늘의 스타 퀴즈 풀기 →</a></p>
         <h3>퀴즈 복습 · ${questions.length - wrong.length}/${questions.length} 정답</h3>
-        ${questions.map((q, i) => `<details><summary><b class="${answers[i] ? 'st-wrong' : 'st-right'}">${answers[i] ? '오답' : '정답'}</b> ${i + 1}. ${q.title}</summary>
-            ${q.map ? minimap() : ''}
+        ${questions.map((q, i) => `<details><summary><b class="${answers[i] ? 'st-wrong' : 'st-right'}">${answers[i] ? '오답' : '정답'}</b> ${i + 1}. ${matchupName(q.matchup)} · ${q.title}</summary>
+            ${q.map ? minimap(q.map) : ''}
             ${answers[i] ? `<p>내 선택 · ${q.options[answers[i]]}</p>` : ''}
             <p><strong>정답 · ${q.options[0]}</strong></p>
-            <p>${q.reason}</p><a target="_blank" rel="noopener" href="/build-timer?build=${q.build}">빌드 순서와 원문 공략 보기 ↗</a>
+            <p>${q.reason}</p>${studyLink(q)}
         </details>`).join('')}
         <details><summary>채점 기준</summary>
             <p>빌드·판단·운영은 각 3문제의 정답률입니다. 실습은 회당 적중 50점에 반응 속도 0~50점을 더해요. 450ms 이하는 만점, 1,800ms부터는 시간 초과입니다. 두 실습의 평균이 컨트롤 점수입니다.</p>
@@ -377,7 +324,8 @@ function finish() {
         </details>
         ${saved ? historyTable(entries) : '<p>이 브라우저에는 기록을 저장할 수 없어요. 이미지로 저장해 주세요.</p>'}`);
     bindHistory();
-    stage.querySelector('#stRetry').onclick = begin;
+    stage.querySelector('#stRetry').onclick = () => begin(race);
+    stage.querySelector('#stChangeRace').onclick = () => showIntro();
     stage.querySelector('#stShare').onclick = () => share(scores);
     stage.querySelector('#stSave').onclick = () => saveImage(scores);
     track('complete');
@@ -385,11 +333,11 @@ function finish() {
 
 async function share(scores) {
     const feedback = stage.querySelector('#stFeedback');
-    const url = location.origin + location.pathname + '#vs=' + scores.join('-');
-    const text = `스타 실력 테스트 ${grade(average(scores))}등급 · ${average(scores)}점! 내 기록에 도전해 봐.`;
+    const url = location.origin + location.pathname + inviteHash(scores, race);
+    const text = `스타 실력 테스트 ${races[race]} ${grade(average(scores))}등급 · ${average(scores)}점! 내 기록에 도전해 봐.`;
     if (navigator.share) {
         try {
-            await navigator.share({ title: '스타 실력 테스트', text, url });
+            await navigator.share({ title: '스타 실력 테스트 · ' + races[race], text, url });
             track('share');
             return;
         } catch (error) {
@@ -429,7 +377,7 @@ function saveImage(scores) {
         ctx.fillRect(i, 0, 1, 1080);
         ctx.fillRect(0, i, 1080, 1);
     }
-    label('SC1Hub   /   스타 실력 테스트', 80, 115, 42, '#7deaff');
+    label('SC1Hub   /   스타 실력 테스트   ·   ' + races[race], 80, 115, 42, '#7deaff');
     label(grade(score), 75, 365, 210, '#ffce70');
     label(score + '점', 300, 355, 108);
     label(profile(scores), 80, 480, 50);
@@ -445,12 +393,36 @@ function saveImage(scores) {
     label('내 기록에 도전하기   →   sc1hub.com/skill-test', 80, 1000, 36, '#7deaff');
     const link = document.createElement('a');
     link.href = canvas.toDataURL('image/png');
-    link.download = `sc1hub-skill-${score}.png`;
+    link.download = `sc1hub-skill-${race}-${score}.png`;
     link.click();
     track('image');
 }
 
-function begin() {
+function selectedRace() {
+    return racesField.querySelector('input:checked')?.value;
+}
+
+function updateSelection() {
+    const choice = selectedRace();
+    start.disabled = !isRace(choice);
+    startLabel.textContent = start.disabled ? '테스트 시작' : races[choice] + ' 테스트 시작';
+
+    const invite = parseInvite(location.hash);
+    inviteText.hidden = !invite;
+    if (!invite) return;
+    const score = average(invite.scores);
+    const result = `친구의 ${races[invite.race] ?? '종합'} 기록 · ${grade(score)}등급 ${score}점`;
+    if (!invite.race) inviteText.textContent = result + ' (종족 선택 도입 전)';
+    else if (choice && choice !== invite.race) inviteText.textContent = result + ' · 다른 종족은 내 기록만 표시해요.';
+    else inviteText.textContent = result + '에 도전하세요!';
+}
+
+function begin(choice) {
+    if (!isRace(choice)) return;
+    race = choice;
+    questions = questionsFor(race);
+    const invite = parseInvite(location.hash);
+    friend = invite?.race && invite.race !== race ? null : invite;
     answers.length = 0;
     records.length = 0;
     intro.hidden = true;
@@ -460,25 +432,22 @@ function begin() {
     track('start');
 }
 
-function readInvite() {
-    const invite = /^#vs=(0|33|67|100)-(0|33|67|100)-(0|33|67|100)-(100|[1-9]?\d)$/.exec(location.hash);
-    friend = invite?.slice(1).map(Number);
-    const inviteText = document.getElementById('stInvite');
-    inviteText.hidden = !friend;
-    if (friend) inviteText.textContent = `친구의 기록 ${grade(average(friend))}등급 · ${average(friend)}점에 도전하세요!`;
-}
-
 function showIntro() {
     stage.hidden = true;
+    stage.replaceChildren();
     intro.hidden = false;
-    readInvite();
+    updateSelection();
     intro.insertAdjacentHTML('afterend', historyTable(historyScores()));
     bindHistory();
+    if (race) {
+        racesField.querySelector('input:checked')?.focus({ preventScroll: true });
+        root.scrollIntoView({ block: 'start' });
+    }
 }
 
 window.addEventListener('hashchange', () => {
-    if (!intro.hidden) readInvite();
+    if (!intro.hidden) updateSelection();
 });
+racesField.addEventListener('change', updateSelection);
+start.onclick = () => begin(selectedRace());
 showIntro();
-start.disabled = false;
-start.onclick = begin;

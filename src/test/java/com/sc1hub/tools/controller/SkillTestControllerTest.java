@@ -25,7 +25,8 @@ class SkillTestControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("skillTest"))
                 .andExpect(model().attribute("pageTitle", containsString("스타 실력 테스트")))
-                .andExpect(model().attributeExists("metaDescription", "socialImage"))
+                .andExpect(model().attribute("metaDescription", containsString("테란·저그·프로토스 중 주종족")))
+                .andExpect(model().attributeExists("socialImage"))
                 .andExpect(model().attribute("structuredDataJson", containsString("https://sc1hub.com/skill-test")));
     }
 }
