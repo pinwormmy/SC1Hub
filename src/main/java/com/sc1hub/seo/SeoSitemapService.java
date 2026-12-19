@@ -73,10 +73,12 @@ public class SeoSitemapService {
         String guidelinesUrl = SeoUrlPolicy.CANONICAL_ORIGIN + "/guidelines";
         String buildTimerUrl = SeoUrlPolicy.CANONICAL_ORIGIN + "/build-timer";
         String keyboardTestUrl = SeoUrlPolicy.CANONICAL_ORIGIN + "/keyboard-test";
+        String skillTestUrl = SeoUrlPolicy.CANONICAL_ORIGIN + "/skill-test";
         seenUrls.add(homeUrl);
         seenUrls.add(guidelinesUrl);
         seenUrls.add(buildTimerUrl);
         seenUrls.add(keyboardTestUrl);
+        seenUrls.add(skillTestUrl);
 
         List<BoardListDTO> boards = boardService.getBoardList();
         if (boards == null) {
@@ -98,6 +100,7 @@ public class SeoSitemapService {
         entries.add(new SitemapEntry(guidelinesUrl, null));
         entries.add(new SitemapEntry(buildTimerUrl, null));
         entries.add(new SitemapEntry(keyboardTestUrl, null));
+        entries.add(new SitemapEntry(skillTestUrl, null));
         entries.addAll(boardEntries);
         return new BuildResult(render(entries), hadError);
     }

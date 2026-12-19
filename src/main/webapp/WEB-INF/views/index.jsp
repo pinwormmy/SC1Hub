@@ -28,6 +28,7 @@
                 </div>
                 <div class="sc-home-intro__actions">
                     <a class="btn sc-primary-action" href="/boards/tipboard">꿀팁보급고 보러가기 <span aria-hidden="true">→</span></a>
+                    <a class="btn" href="/skill-test">스타 실력 테스트</a>
                     <a class="btn" href="/keyboard-test">키보드 테스트</a>
                 </div>
             </div>

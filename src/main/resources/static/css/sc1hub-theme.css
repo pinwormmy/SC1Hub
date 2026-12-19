@@ -410,7 +410,7 @@ textarea { padding: 8px 12px; line-height: 1.5; }
 }
 .sc-home-intro h1 { font-size: 24px; margin: 0 0 6px; font-weight: 600; }
 .sc-home-intro p { color: var(--sc-text-dim); margin: 0; font-size: 14px; }
-.sc-home-intro__actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
+.sc-home-intro__actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .sc-home-intro .btn { flex-shrink: 0; }
 .sc-home-ask { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--sc-line-muted); }
 .sc-home-ask__form { display: flex; align-items: center; gap: 8px; }
