@@ -156,6 +156,31 @@ class PlatformContextIntegrationTest {
     }
 
     @Test
+    void pastQuizPracticeDoesNotExposeSolutionsOrAcceptRankedOrOutOfWindowChecks() throws Exception {
+        var today = quizService.today(null).day();
+        var yesterday = today.minusDays(1);
+        mockMvc.perform(get("/api/tools/quiz/practice")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(7))
+                .andExpect(jsonPath("$[0].day").value(yesterday.toString()))
+                .andExpect(jsonPath("$[6].day").value(today.minusDays(7).toString()))
+                .andExpect(jsonPath("$[0].played").doesNotExist())
+                .andExpect(jsonPath("$[0].correct").doesNotExist())
+                .andExpect(jsonPath("$[0].example").doesNotExist())
+                .andExpect(jsonPath("$[0].explanation").doesNotExist());
+        String path = "/api/tools/quiz/practice/check";
+        String body = "{\"day\":\"%s\",\"choice\":%s,\"ranked\":%s}";
+        mockMvc.perform(post(path).header("Origin", "http://localhost").contentType("application/json")
+                        .content(body.formatted(yesterday, 1, false)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.points").value(0))
+                .andExpect(jsonPath("$.ranked").value(false)).andExpect(jsonPath("$.guide").isString());
+        for (var invalid : java.util.List.of(body.formatted(yesterday, 1, true), body.formatted(today, 0, false),
+                body.formatted(today.minusDays(8), 1, false), body.formatted(yesterday, "0.5", false))) {
+            mockMvc.perform(post(path).header("Origin", "http://localhost").contentType("application/json").content(invalid))
+                    .andExpect(status().isBadRequest());
+        }
+    }
+
+    @Test
     @Transactional
     @Sql(statements = {MEMBER_TABLE, "insert into member (id, nickname, grade) values ('quizapi','apiplayer',1)"})
     @Sql("/sql/20261219_create_tool_results.sql")

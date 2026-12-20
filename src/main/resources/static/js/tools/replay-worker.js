@@ -90,7 +90,7 @@ function summarize(commands, player, summary) {
             if (repeated) continue;
             if (item.expansion && expansion === null) expansion = at;
         } else if (command.type === 'cancelBuild') lastBuild = null;
-        if (timeline.length < 5000) timeline.push({ at, group: item.group, text: item.text });
+        if (timeline.length < 5000) timeline.push({ at, group: item.group, text: item.text, unit: command.unitType });
         else truncated = true;
     }
     return { name: plain(player.name) || '선수 ' + (playerId + 1), race: player.race, expansion, timeline, truncated,

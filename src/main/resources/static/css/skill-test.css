@@ -71,12 +71,14 @@
 .st-hero .st-primary:enabled:hover { background: #a0f1ff; }
 .st-hero .st-primary span[aria-hidden] { font-size: 22px; }
 .st-meta { font-size: 14px; color: #a6c3df; }
+.skill #stWarmup { background: transparent; border-color: #537291; color: #c7ecff; margin-top: 14px; font-size: 15px; }
+.skill #stWarmup:enabled:hover { background: #153a5b; border-color: #93cbe9; }
 .st-radar { width: 48%; filter: drop-shadow(0 0 12px #099ce666); overflow: visible; }
 .st-sweep { animation: st-scan 8s linear infinite; }
 .st-wings { filter: drop-shadow(0 6px 5px #00162b) drop-shadow(0 0 18px #ffa83555); }
 @keyframes st-scan { to { transform: rotate(360deg); } }
 #stNote { margin: 18px auto; text-align: center; font-size: 14px; max-width: 780px; }
-#stStage, .skill > .st-history {
+#stStage, #stPractice, .skill > .st-history {
     max-width: 780px; margin: 0 auto; background: var(--sc-bg-card); padding: clamp(20px, 4vw, 42px);
     border: 1px solid var(--sc-line); border-radius: 12px; box-shadow: 0 5px 20px #061d3710;
 }
@@ -102,6 +104,10 @@
 }
 .st-options button[aria-pressed=true] { color: var(--sc-accent); background: var(--sc-accent-subtle); border-color: var(--sc-accent); }
 .st-options button[aria-pressed=true] span { color: white; background: #0367ab; }
+#stPractice .st-options button:disabled { opacity: 1; }
+#stPractice .st-options button.st-correct { border-color: var(--sc-success-fg); color: var(--sc-success-fg); }
+#stExplanation { margin-top: 16px; }
+.skill .st-revise { justify-content: flex-start; margin: 12px 0 20px; }
 .st-actions { margin-top: 26px; flex-wrap: wrap; }
 .st-actions .st-primary:only-child { margin-left: auto; }
 .st-map { display: block; width: min(100%, 390px); background: #0d2139; margin: 12px auto 18px; border-radius: 8px; }
@@ -155,7 +161,7 @@
     .st-races > div { gap: 6px; }
     .st-races span { font-size: 15px; gap: 5px; }
     .st-label { font-size: 12px; }
-    #stStage { padding: 16px; }
+    #stStage, #stPractice { padding: 16px; }
     .skill h2 { margin: 16px 0; }
     .skill .st-actions button { flex: 1 1 auto; padding: 10px; font-size: 15px; }
     .st-actions #stShare { flex-basis: 100%; }

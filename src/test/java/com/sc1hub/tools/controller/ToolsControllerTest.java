@@ -8,6 +8,7 @@ import com.sc1hub.seo.SeoMetadataService;
 import com.sc1hub.seo.SeoUrlPolicy;
 import com.sc1hub.tools.ToolCatalog;
 import com.sc1hub.tools.ToolTopics;
+import com.sc1hub.tools.service.GearCatalog;
 import com.sc1hub.tools.service.QuizService;
 import com.sc1hub.tools.service.WallCatalog;
 import org.junit.jupiter.api.Test;
@@ -30,6 +31,15 @@ class ToolsControllerTest {
                 .setViewResolvers(new InternalResourceViewResolver("/WEB-INF/views/", ".jsp"))
                 .addInterceptors(new CanonicalInterceptor(new SeoUrlPolicy())).build();
         mvc.perform(get("/tools")).andExpect(status().isOk()).andExpect(view().name("tools"));
+        for (var player : GearCatalog.players()) {
+            String path = "/tools/gear/" + player.getSlug();
+            mvc.perform(get(path)).andExpect(status().isOk()).andExpect(view().name("tools"))
+                    .andExpect(model().attribute("gearPlayer", player))
+                    .andExpect(model().attribute("heading", containsString(player.name())))
+                    .andExpect(model().attribute("breadcrumbDataJson", containsString(player.name())))
+                    .andExpect(model().attribute("structuredDataJson", containsString("https://sc1hub.com" + path)));
+        }
+        mvc.perform(get("/tools/gear/unknown")).andExpect(status().isNotFound());
         for (var tool : ToolCatalog.TOOLS) {
             mvc.perform(get("/tools/" + tool.slug()))
                     .andExpect(status().isOk()).andExpect(view().name("tools"))

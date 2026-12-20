@@ -29,6 +29,7 @@
                     <button type="button" class="st-primary" id="stStart" disabled><span id="stStartLabel">테스트 시작</span> <span aria-hidden="true">→</span></button>
                     <noscript>테스트를 시작하려면 자바스크립트를 켜 주세요.</noscript>
                     <div class="st-meta">약 3분 &nbsp; · &nbsp; 퀴즈 9문제 &nbsp; · &nbsp; 실습 2개</div>
+                    <button type="button" id="stWarmup" disabled>정찰·상성 연습 6문제</button>
                 </div>
                 <svg class="st-radar" viewBox="-210 -210 420 420" fill="none" aria-hidden="true">
                     <defs>
@@ -77,10 +78,12 @@
                 </svg>
             </section>
             <section id="stStage" hidden></section>
+            <section id="stPractice" aria-label="자율 연습" hidden></section>
             <p id="stNote">PC와 모바일에서 로그인 없이 참여할 수 있습니다. 결과는 SC1Hub 자체 기준이며 실제 래더 등급과 다릅니다.</p>
         </main>
     </div>
 </div>
+<script src="/js/tools/calculation.js?v=${applicationScope.assetVersion}" defer></script>
 <script src="/js/skill-test-core.js?v=${applicationScope.assetVersion}" defer></script>
 <script type="module" src="/js/skill-test.js?v=${applicationScope.assetVersion}"></script>
 <%@include file="./include/footer.jspf" %>

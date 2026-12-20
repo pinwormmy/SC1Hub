@@ -6,6 +6,33 @@ const builds = require('../../main/resources/buildtimer/builds.json');
 
 const catalog = new Map(builds.map(build => [build.id, build]));
 const perfect = [100, 100, 100, 100];
+
+test('practice covers every matchup, reopens scout and combat tools, and stays outside scoring', () => {
+    const { practiceFor, shuffledOrder } = require('../../main/resources/static/js/skill-test-core.js');
+    const calc = require('../../main/resources/static/js/tools/calculation.js');
+    assert.deepEqual(practiceFor('constructor', calc), []);
+    for (const race of Object.keys(races)) {
+        const items = practiceFor(race, calc);
+        assert.equal(items.length, 6);
+        for (const opponent of Object.keys(races)) {
+            const matchup = race + 'v' + opponent;
+            const [scout, damage] = items.filter(item => item.matchup === matchup);
+            assert.ok(scout.href.startsWith('/tools/scout/' + matchup + '#'));
+            assert.match(damage.href, /^\/tools\/calculators\/damage#v1=0&/);
+            const params = new URLSearchParams(damage.href.split('#')[1]);
+            const [power, type, hits] = calc.attacks[params.get('attack')];
+            const [hp, armor, size] = calc.targets[params.get('target')];
+            assert.equal(params.get('shield'), '0');
+            assert.equal(params.size, 11);
+            assert.equal(damage.options[0], calc.combat({ power, type, hits, hp, armor, size, shield: 0, plasma: 0 }).damage * hits + ' 피해');
+        }
+        for (const item of items) {
+            assert.equal(new Set(item.options).size, 3);
+            assert.deepEqual(shuffledOrder(item.options).sort(), [0, 1, 2]);
+        }
+        assert.equal(questionsFor(race).length, 9);
+    }
+});
 const drills = [{ score: 100 }, { score: 100 }];
 
 for (const [race, name] of Object.entries({ t: '테란', z: '저그', p: '프로토스' })) {

@@ -5,6 +5,7 @@ import com.sc1hub.seo.SeoMetadataService;
 import com.sc1hub.seo.SeoUrlPolicy;
 import com.sc1hub.tools.ToolCatalog;
 import com.sc1hub.tools.ToolTopics;
+import com.sc1hub.tools.service.GearCatalog;
 import com.sc1hub.tools.service.WallCatalog;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -50,6 +51,11 @@ public class ToolsController {
                 model.addAttribute("layouts", WallCatalog.maps());
                 if (!model.containsAttribute("wall")) model.addAttribute("wall", WallCatalog.maps().get(0));
             }
+            if (slug.equals("gear")) {
+                model.addAttribute("gearPlayers", GearCatalog.players());
+                model.addAttribute("gearSources", GearCatalog.sources());
+                model.addAttribute("gearChecked", GearCatalog.checked());
+            }
             var detailName = (String) model.getAttribute("heading");
             seo.applyToolBreadcrumb(model, slug, tool.title(), detailName, request);
             if (detailName == null) {
@@ -71,6 +77,21 @@ public class ToolsController {
         model.addAttribute("heading", topic.title());
         seo.applyContentPage(model, request, topic.title() + " | SC1Hub", topic.example());
         return tools(slug, model, request, response);
+    }
+
+    @GetMapping("/tools/gear/{playerId}")
+    public String gear(@PathVariable String playerId, Model model, HttpServletRequest request,
+                       HttpServletResponse response) throws IOException {
+        var player = GearCatalog.players().stream().filter(p -> p.getSlug().equals(playerId)).findFirst().orElse(null);
+        if (player == null) {
+            response.sendError(404);
+            return null;
+        }
+        model.addAttribute("gearPlayer", player);
+        String title = player.name() + " 마우스·키보드 사용 기록";
+        model.addAttribute("heading", title);
+        seo.applyContentPage(model, request, title + " | 스타1 프로게이머 장비", player.note());
+        return tools("gear", model, request, response);
     }
 
     @GetMapping("/tools/wall-in/{mapId}")

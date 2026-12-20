@@ -6,6 +6,7 @@ import com.sc1hub.board.service.BoardService;
 import com.sc1hub.board.support.BoardTitleNormalizer;
 import com.sc1hub.tools.ToolCatalog;
 import com.sc1hub.tools.ToolTopics;
+import com.sc1hub.tools.service.GearCatalog;
 import com.sc1hub.tools.service.WallCatalog;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -91,6 +92,7 @@ public class SeoSitemapService {
             ToolTopics.forTool(tool.slug()).forEach(topic -> toolUrls.add(url + "/" + topic.slug()));
         }
         WallCatalog.maps().forEach(layout -> toolUrls.add(toolsUrl + "/wall-in/" + layout.id()));
+        GearCatalog.players().forEach(player -> toolUrls.add(toolsUrl + "/gear/" + player.getSlug()));
         seenUrls.addAll(toolUrls);
 
         List<BoardListDTO> boards = boardService.getBoardList();

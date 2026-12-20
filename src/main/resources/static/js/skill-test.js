@@ -2,6 +2,8 @@ const root = document.getElementById('skillTest');
 const intro = document.getElementById('stIntro');
 const stage = document.getElementById('stStage');
 const start = document.getElementById('stStart');
+const warmup = document.getElementById('stWarmup');
+const training = document.getElementById('stPractice');
 
 const racesField = document.getElementById('stRaces');
 const startLabel = document.getElementById('stStartLabel');
@@ -261,9 +263,77 @@ function comparison(label, scores, other) {
 }
 
 function studyLink(q) {
+    if (q.href) return `<a target="_blank" rel="noopener" href="${q.href}">${q.link} ↗</a>`;
     const href = q.build ? '/build-timer?build=' + q.build : `/boards/${q.matchup[0]}vs${q.matchup[2]}board/readPost?postNum=${q.guide}`;
     const label = q.build ? '빌드 순서와 원문 공략 보기' : matchupName(q.matchup) + ' 공략 보기';
     return `<a target="_blank" rel="noopener" href="${href}">${label} ↗</a>`;
+}
+
+// Keep the original result and its listeners intact so reviewing never saves a second score.
+function practiceRound(button, choice, items) {
+    if (!isRace(choice) || !items.length) return;
+    const source = intro.hidden ? stage : intro;
+    const history = root.querySelector(':scope > .st-history');
+    source.hidden = true;
+    if (history) history.hidden = true;
+    training.hidden = false;
+    const missed = [];
+    const exitLabel = source === intro ? '종족 선택으로' : '결과로 돌아가기';
+    function close() {
+        training.replaceChildren();
+        training.hidden = true;
+        source.hidden = false;
+        if (history) history.hidden = false;
+        if (source === intro) updateSelection();
+        button.focus();
+    }
+    function render(body) {
+        training.innerHTML = body;
+        training.querySelector('#stExit').onclick = close;
+        training.querySelector('h2').focus({ preventScroll: true });
+        if (root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: 'start' });
+    }
+    function next(index) {
+        if (index === items.length) {
+            render(`<div class="st-status">${races[choice]} · 연습 완료</div>
+                <h2 tabindex="-1">${items.length}문제 중 ${items.length - missed.length}문제 정답</h2>
+                <p>${missed.length ? '헷갈렸던 문제만 한 번 더 풀어보세요.' : '모두 맞혔어요!'}</p>
+                <div class="st-actions"><button id="stExit">${exitLabel}</button>
+                ${missed.length ? `<button class="st-primary" id="stAgain">오답 ${missed.length}문제 다시 풀기</button>` : ''}</div>`);
+            if (missed.length) training.querySelector('#stAgain').onclick = () => {
+                items = missed.splice(0);
+                next(0);
+            };
+            return;
+        }
+        const q = items[index];
+        const order = scSkill.shuffledOrder(q.options);
+        render(`<div class="st-status"><strong>${races[choice]} · ${matchupName(q.matchup)} ${q.category ?? areas[q.area]}</strong>
+            <span>${index + 1} / ${items.length}</span></div>
+            <p>자율 연습 · 테스트 점수와 기록에 반영되지 않아요.</p>
+            <h2 tabindex="-1">${q.title}</h2>
+            ${q.map ? minimap(q.map) : ''}${q.hint ? `<p>${q.hint}</p>` : ''}
+            <div class="st-options">${order.map((n, i) => `<button><span>${i + 1}</span>${q.options[n]}</button>`).join('')}</div>
+            <div id="stExplanation" role="status" tabindex="-1"></div>
+            <div class="st-actions"><button id="stExit">${exitLabel}</button>
+            <button id="stContinue" class="st-primary" hidden>${index + 1 === items.length ? '연습 결과' : '다음 문제'} →</button></div>`);
+        const buttons = training.querySelectorAll('.st-options button');
+        const advance = training.querySelector('#stContinue');
+        buttons.forEach((btn, i) => btn.onclick = () => {
+            const correct = order[i] === 0;
+            if (!correct) missed.push(q);
+            buttons.forEach(b => { b.disabled = true; });
+            btn.setAttribute('aria-pressed', 'true');
+            buttons[order.indexOf(0)].classList.add('st-correct');
+            const explanation = training.querySelector('#stExplanation');
+            explanation.innerHTML = `<strong class="${correct ? 'st-right' : 'st-wrong'}">${correct ? '정답이에요!' : '오답 · 정답은 ' + q.options[0]}</strong>
+                <p>${q.reason}</p>${studyLink(q)}`;
+            advance.hidden = false;
+            explanation.focus();
+        });
+        advance.onclick = () => next(index + 1);
+    }
+    next(0);
 }
 
 function finish() {
@@ -312,6 +382,10 @@ function finish() {
         <p>${score < 100 ? `<a href="/tools/${nextUrl}">${nextLabel} →</a>　` : ''}
             <a href="/tools/daily-quiz">오늘의 스타 퀴즈 풀기 →</a></p>
         <h3>퀴즈 복습 · ${questions.length - wrong.length}/${questions.length} 정답</h3>
+        <div class="st-actions st-revise">
+            ${wrong.length ? `<button id="stReview">오답 ${wrong.length}문제 다시 풀기</button>` : ''}
+            <button id="stExtra">정찰·상성 연습 6문제</button>
+        </div>
         ${questions.map((q, i) => `<details><summary><b class="${answers[i] ? 'st-wrong' : 'st-right'}">${answers[i] ? '오답' : '정답'}</b> ${i + 1}. ${matchupName(q.matchup)} · ${q.title}</summary>
             ${q.map ? minimap(q.map) : ''}
             ${answers[i] ? `<p>내 선택 · ${q.options[answers[i]]}</p>` : ''}
@@ -328,6 +402,8 @@ function finish() {
     stage.querySelector('#stChangeRace').onclick = () => showIntro();
     stage.querySelector('#stShare').onclick = () => share(scores);
     stage.querySelector('#stSave').onclick = () => saveImage(scores);
+    if (wrong.length) stage.querySelector('#stReview').onclick = e => practiceRound(e.currentTarget, race, wrong);
+    stage.querySelector('#stExtra').onclick = e => practiceRound(e.currentTarget, race, scSkill.practiceFor(race, scCalculation));
     track('complete');
 }
 
@@ -405,6 +481,7 @@ function selectedRace() {
 function updateSelection() {
     const choice = selectedRace();
     start.disabled = !isRace(choice);
+    warmup.disabled = start.disabled;
     startLabel.textContent = start.disabled ? '테스트 시작' : races[choice] + ' 테스트 시작';
 
     const invite = parseInvite(location.hash);
@@ -450,4 +527,5 @@ window.addEventListener('hashchange', () => {
 });
 racesField.addEventListener('change', updateSelection);
 start.onclick = () => begin(selectedRace());
+warmup.onclick = () => practiceRound(warmup, selectedRace(), scSkill.practiceFor(selectedRace(), scCalculation));
 showIntro();

@@ -34,7 +34,9 @@
                     <div class="lab-intro">
                         <a href="/tools">← 도구 모음</a>
                         <h1><c:out value="${empty heading ? tool.title : heading}"/></h1>
-                        <p><c:out value="${not empty topic ? topic.example : tool.description}"/></p>
+                        <c:if test="${empty gearPlayer}">
+                            <p><c:out value="${not empty topic ? topic.example : tool.description}"/></p>
+                        </c:if>
                         <c:if test="${not empty topic}">
                             <div class="lab-row"><a href="${topic.guide}">예시 공략 보기 ↗</a>
                                 <c:if test="${tool.slug eq 'scout'}"><button id="loadExample" type="button">이 단서로 판독해 보기</button></c:if>
@@ -72,6 +74,15 @@
                     </details>
                     <script type="application/json" id="labBuilds"><c:out value="${empty buildsJson ? '[]' : buildsJson}" escapeXml="false"/></script>
                     <script src="/js/tools/common.js?v=${applicationScope.assetVersion}" defer></script>
+                    <c:if test="${tool.slug eq 'daily-quiz'}">
+                        <script src="/js/tools/quiz-card.js?v=${applicationScope.assetVersion}" defer></script>
+                    </c:if>
+                    <c:if test="${tool.slug eq 'replay'}">
+                        <script src="/js/tools/replay-analysis.js?v=${applicationScope.assetVersion}" defer></script>
+                    </c:if>
+                    <c:if test="${tool.slug eq 'gear'}">
+                        <script src="/js/tools/gear-model.js?v=${applicationScope.assetVersion}" defer></script>
+                    </c:if>
                     <c:if test="${tool.slug eq 'calculators'}">
                         <script src="/js/tools/calculation.js?v=${applicationScope.assetVersion}" defer></script>
                     </c:if>

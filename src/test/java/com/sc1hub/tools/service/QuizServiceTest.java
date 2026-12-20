@@ -39,6 +39,56 @@ class QuizServiceTest {
     }
 
     @Test
+    void catalogExtensionPreservesOldQuestionsAndTransitionsAtMidnightWithoutRepeats() throws Exception {
+        Instant start = Instant.parse("2026-12-12T15:00:00Z");
+        var bank = json.readTree(getClass().getResourceAsStream("/tools/quiz.json"));
+        Set<String> prompts = new HashSet<>();
+        for (int i = -32; i <= 64; i++) {
+            var service = at(start.plusSeconds(86400L * i));
+            var today = service.today(null);
+            int index = i < 32 ? Math.floorMod(today.day().toEpochDay(), 32) : i % 64;
+            assertEquals(bank.get(index).get("prompt").asText(), today.prompt());
+            if (i >= 0 && i < 64) assertTrue(prompts.add(today.prompt()));
+            int correct = service.check(today.day(), 0).correct();
+            assertEquals(bank.get(index).get("choices").get(0).asText(), today.choices().get(correct));
+            if (i == 32) {
+                var previous = at(start.plusSeconds(86400L * i - 1));
+                assertEquals(previous.today(null), service.practice().get(0));
+                assertEquals(LocalDate.of(2027, 1, 14), today.day());
+            }
+        }
+        assertEquals(64, prompts.size());
+        verifyNoInteractions(mapper);
+    }
+
+    @Test
+    void practiceUsesTheSameKoreanDatesAndOriginalOrderWithoutAwardingPointsOrReadingAccounts() throws Exception {
+        Instant midnight = Instant.parse("2026-12-31T15:00:00Z");
+        var service = at(midnight);
+        var history = service.practice();
+        assertEquals(7, history.size());
+        LocalDate today = service.today(null).day();
+        for (int i = 0; i < history.size(); i++) {
+            var original = at(midnight.minusSeconds(86400L * (i + 1)));
+            var prompt = history.get(i);
+            assertEquals(original.today(null), prompt);
+            assertEquals(today.minusDays(i + 1), prompt.day());
+            int correct = original.check(prompt.day(), 0).correct();
+            var reviewed = service.checkPractice(prompt.day(), correct);
+            assertEquals(correct, reviewed.correct());
+            assertEquals(0, reviewed.points());
+            assertFalse(reviewed.ranked());
+            assertEquals(original.check(prompt.day(), 0).guide(), reviewed.guide());
+        }
+        for (int offset : new int[]{-8, 0, 1}) {
+            assertThrows(IllegalArgumentException.class, () -> service.checkPractice(today.plusDays(offset), 0));
+        }
+        assertThrows(IllegalArgumentException.class, () -> service.checkPractice(today.minusDays(1), -1));
+        assertThrows(IllegalArgumentException.class, () -> service.checkPractice(today.minusDays(1), 4));
+        verifyNoInteractions(mapper);
+    }
+
+    @Test
     void oneCorrectChoiceAndNoGuestDatabaseWritesThroughoutMonth() throws Exception {
         Set<String> prompts = new HashSet<>();
         for (int i = 0; i < 31; i++) {

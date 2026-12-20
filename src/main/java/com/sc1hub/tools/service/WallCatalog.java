@@ -19,6 +19,7 @@ public final class WallCatalog {
         public String getId() { return id; }
         public String getName() { return name; }
         public List<Photo> getPhotos() { return photos; }
+        public String getPositions() { return String.join(",", photos.stream().map(Photo::at).toList()); }
     }
 
     private static final List<MapLayout> MAPS = load();

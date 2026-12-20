@@ -201,6 +201,75 @@ const scSkill = (() => {
         return order;
     }
 
+    // 정찰 단서는 ToolTopics의 종족전 예제와 연결한다. 하나의 단서로 빌드를 확정하지 않는다.
+    const scouting = {
+        tvt: ['fact,star', '상대가 팩토리와 스타포트를 하나씩 올렸습니다. 다음에 무엇을 볼까요?',
+            ['추가 스타포트와 앞마당 커맨드', '머신샵만 보고 탱크 수 확정', '스타포트 하나로 레이스 올인 확정'],
+            '레이스와 드랍쉽 모두 가능해요. 추가 스타포트와 확장 여부를 보고 대공에 얼마나 투자할지 정하세요.'],
+        tvz: ['gas,lair', '빠른 가스와 레어를 확인했습니다. 뮤탈과 럴커를 구분할 다음 단서는?',
+            ['스파이어와 히드라 덴', '오버로드 이동 방향만 확인', '앞마당 미네랄의 드론 수만 확인'],
+            '레어만으로는 갈리지 않아요. 후속 테크 건물을 확인하고 터렛과 병력을 어디에 둘지 정하세요.'],
+        tvp: ['robo,bay', '로보틱스에 서포트 베이와 셔틀까지 봤습니다. 일꾼 쪽에 대비할 견제는?',
+            ['셔틀 리버', '커세어 공중전', '캐리어 다수'],
+            '서포트 베이는 리버 생산에 필요한 건물이에요. 셔틀이 미네랄 뒤로 돌아오는 길을 확인하세요.'],
+        zvt: ['rax,fact,star', '배럭·팩토리·스타포트가 하나씩 보입니다. 놓치기 쉬운 두 방향은?',
+            ['벌처가 들어올 길과 공중 견제 경로', '본진 입구 양쪽의 마린 진형만', '두 번째와 세 번째 멀티 위치만'],
+            '지상과 공중 견제가 겹칠 수 있어요. 앞마당 성큰 위치와 첫 뮤탈이 수비할 경로를 같이 보세요.'],
+        zvz: ['pool,few,ling', '상대 풀이 빠르고 드론은 안 늘면서 저글링이 계속 나옵니다. 우선할 일은?',
+            ['첫 교전에 쓸 저글링 수 맞추기', '첫 교전 전에 드론만 생산하기', '모든 저글링을 따로 보내 정찰하기'],
+            '풀 타이밍에 드론 생산 중단과 저글링 증가가 겹쳤어요. 먼저 싸울 병력을 모으고 가스와 알을 다시 보세요.'],
+        zvp: ['empty,gates', '상대 앞마당이 비고 본진에 게이트가 두 개입니다. 오버로드로 먼저 볼 것은?',
+            ['첫 질럿 수와 출발 여부', '두 번째 넥서스의 완성 여부만', '본진 구석의 캐리어 숫자'],
+            '초반 질럿 압박을 확인하세요. 저글링을 조금씩 잃지 말고 한꺼번에 둘러싸는 게 좋아요.'],
+        pvt: ['empty,factories', '앞마당 커맨드 없이 팩토리가 두 개입니다. 드라군을 어디에 집중할까요?',
+            ['테란의 진출로를 보면서 한곳에 모으기', '맵 구석마다 한 기씩 흩어 놓기', '본진 미네랄 뒤에만 세워 두기'],
+            '빠르게 지상 병력이 나올 수 있어요. 탱크가 자리를 잡기 전에 이동 경로와 병력 규모를 확인하세요.'],
+        pvz: ['third,few,den,hydra', '세 번째 해처리와 히드라 덴이 보이는데 드론은 적고 히드라가 모입니다. 무엇을 의심할까요?',
+            ['973류 히드라 압박', '드론만 늘리는 부자 운영', '히드라 덴을 생략한 빠른 뮤탈'],
+            '해처리 숫자만 보고 안심하면 안 돼요. 추가 드론이 나오는지, 히드라가 출발하는지 확인하세요.'],
+        pvp: ['gates,zeal,empty', '상대 투게이트에서 질럿이 연달아 나옵니다. 첫 드라군까지 시간을 벌 방법은?',
+            ['배터리를 활용해 입구 수비', '수비 병력을 전부 상대 본진으로 이동', '입구를 비우고 넥서스부터 추가'],
+            '프로브 수와 질럿 출발을 같이 보세요. 압박이 확인되면 배터리로 수비 병력의 보호막을 채울 수 있어요.']
+    };
+    const duels = {
+        tvt: ['벌처', '벌처'], tvz: ['탱크 (이동)', '저글링'], tvp: ['마린', '드라군'],
+        zvt: ['히드라리스크', '마린'], zvz: ['히드라리스크', '저글링'], zvp: ['저글링', '질럿'],
+        pvt: ['질럿', '시즈 탱크'], pvz: ['드라군', '저글링'], pvp: ['드라군', '프로브']
+    };
+    function damageQuestion(matchup, calc) {
+        const [attack, target] = duels[matchup];
+        const [power, type, hits] = calc.attacks[attack];
+        const [hp, armor, size, shield] = calc.targets[target];
+        const fields = { attack, target, power, type, hits, hp, armor, size, shield: 0, plasma: 0 };
+        const { factor, damage } = calc.combat(fields);
+        const total = damage * hits;
+        const values = [...new Set([total, power * hits, power - armor, total * 2, total / 2])];
+        const kind = { normal: '일반형', explosive: '폭발형', concussive: '진동형' }[type];
+        const body = { small: '소형', medium: '중형', large: '대형' }[size];
+        return {
+            category: '유닛 상성', matchup,
+            title: `${attack} → ${target} · 한 번 공격해 모두 맞히면 체력이 얼마나 줄까요?`,
+            hint: `양쪽 모두 노업${shield ? ' · 보호막 0' : ''} · 계산기 기준`,
+            options: values.slice(0, 3).map(value => value + ' 피해'),
+            reason: `${kind} 공격이 ${body} 유닛에 맞아 ${factor * 100}%가 적용돼요. 한 타에 (공격력 ${power} − 방어력 ${armor}) × ${factor * 100}% = ${damage}입니다.`
+                + (hits > 1 ? ` 한 번에 ${hits}타라 총 ${total}이에요.` : ''),
+            href: '/tools/calculators/damage#' + new URLSearchParams({ v1: 0, ...fields }), link: '같은 조건으로 계산하기'
+        };
+    }
+
+    function practiceFor(race, calc) {
+        if (!isRace(race)) return [];
+        return Object.keys(races).flatMap(opponent => {
+            const matchup = race + 'v' + opponent;
+            const [clues, title, options, reason] = scouting[matchup];
+            return [
+                { category: '정찰', matchup, title, options, reason,
+                    href: '/tools/scout/' + matchup + '#' + clues, link: '이 단서로 빌드 판독하기' },
+                damageQuestion(matchup, calc)
+            ];
+        });
+    }
+
     function questionsFor(race) {
         if (!isRace(race)) return [];
         return bank[race].map(q => ({
@@ -245,6 +314,7 @@ const scSkill = (() => {
         return { entries, last, best };
     }
 
-    return { races, isRace, questionsFor, matchupName, average, scoresFor, parseInvite, inviteHash, validHistory, addResult };
+    return { races, isRace, questionsFor, practiceFor, shuffledOrder, matchupName, average, scoresFor,
+        parseInvite, inviteHash, validHistory, addResult };
 })();
 if (typeof module !== 'undefined') module.exports = scSkill;

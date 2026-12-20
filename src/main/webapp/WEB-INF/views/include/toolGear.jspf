@@ -1,42 +1,87 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<p class="lab-sub">자료 확인일 2026.12.19 · 방송 캡처와 장비 기록 사이트에 나온 과거 사용 사례입니다. 현역 세팅은 바뀔 수 있으며, 확인할 수 없는 값은 ‘미확인’으로 표기했습니다.</p>
-<div class="lab-grid">
-    <label>선수 또는 모델명 <input type="search" id="gearQuery" placeholder="이제동, DT-35, FKMINI …"></label>
-    <label>종족 <select id="gearRace"><option value="">전체</option><option>테란</option><option>저그</option><option>프로토스</option></select></label>
-</div>
-<p id="gearCount" role="status"></p>
+<p class="lab-sub">자료 확인일 ${gearChecked} · 날짜는 게시일 또는 출처의 확인일입니다. 과거 사용 사례를 포함하며 현재 세팅은 달라질 수 있어요. DPI는 마우스 해상도입니다. 게임 내 감도는 별도 설정이에요.</p>
+<c:choose>
+    <c:when test="${not empty gearPlayer}">
+        <div class="lab-output">
+            <h2><c:out value="${gearPlayer.tag}"/> · ${gearPlayer.race}</h2>
+            <p><c:out value="${gearPlayer.note}"/></p>
+            <div class="lab-row">
+                <a href="/tools/gear#compare=${gearPlayer.slug}">다른 선수와 비교하기 →</a>
+                <a href="/tools/gear">장비 DB 전체 보기</a>
+            </div>
+        </div>
+    </c:when>
+    <c:otherwise>
+        <div class="lab-grid gear-filters">
+            <label>선수 또는 모델명 <input type="search" id="gearQuery" placeholder="이영호 키보드, 미니옵, FKMINI …" maxlength="80"></label>
+            <label>종족 <select id="gearRace"><option value="">전체</option><option>테란</option><option>저그</option><option>프로토스</option></select></label>
+            <label>자료 <select id="gearPeriod"><option value="">모든 기록</option><option value="profile">장비 사이트</option><option value="archive">과거 방송·목록</option></select></label>
+            <button id="gearReset">초기화</button>
+        </div>
+        <div class="lab-row"><span id="gearCount" role="status"></span>
+            <button id="gearCompareOpen" aria-expanded="false" aria-controls="gearCompare">선수 비교</button>
+        </div>
+        <section id="gearCompare" hidden>
+            <h2>장비 나란히 비교</h2>
+            <p>최대 3명까지 비교할 수 있습니다. 선수별로 비교할 자료를 선택해 보세요.</p>
+            <div id="gearPicks" class="lab-grid"></div>
+            <div id="gearCompared"></div>
+            <div class="lab-row"><button id="gearShare">비교 공유</button><button id="gearClear">선택 지우기</button>
+                <span id="gearStatus" role="status"></span></div>
+        </section>
+        <div id="gearPopular" class="lab-output"></div>
+    </c:otherwise>
+</c:choose>
 <div class="lab-scroll">
     <table id="gearData">
-        <thead><tr><th>선수</th><th>종족</th><th>마우스</th><th>키보드</th><th>패드</th><th>감도</th><th>자료</th></tr></thead>
+        <thead><tr><th>선수</th><th>종족</th><th>마우스</th><th>키보드</th><th>패드</th><th>DPI</th><th>자료</th></tr></thead>
         <tbody>
-            <tr><th>이제동</th><td>저그</td><td>Zaopin Z1 Pro</td><td>미확인</td><td>미확인</td><td>400 DPI</td><td><a href="https://settingsinfo.com/person/jaedong/">장비인포</a> · <a href="https://gearplay.tech/players/jaedong">기어플레이</a></td></tr>
-            <tr><th>이영호</th><td>테란</td><td>WLMouse Beast Mini Pro</td><td>큐센 DT-35</td><td>FlaSh Goods</td><td>미확인</td><td><a href="https://temppal.kr/player/flash">템빨</a></td></tr>
-            <tr><th>김택용</th><td>프로토스</td><td>로지텍 Mini Optical</td><td>CHERRY G80-3000S RGB</td><td>RAZER Goliathus</td><td>미확인</td><td><a href="https://temppal.kr/player/bisu">템빨</a></td></tr>
-            <tr><th>김성현</th><td>테란</td><td>FKMINI2</td><td>레오폴드 FC750R 갈축</td><td>미확인</td><td>미확인</td><td><a href="https://ygosu.com/board/st1/291469">2019 방송 캡처</a></td></tr>
-            <tr><th>김명운</th><td>저그</td><td>FKMINI2</td><td>레오폴드 FC900R 적축</td><td>미확인</td><td>미확인</td><td><a href="https://ygosu.com/board/st1/291469">2019 방송 캡처</a></td></tr>
-            <tr><th>이재호</th><td>테란</td><td>로지텍 Mini Optical</td><td>레오폴드 FC750R 갈축</td><td>미확인</td><td>미확인</td><td><a href="https://ygosu.com/board/st1/291469">2019 방송 캡처</a></td></tr>
-            <tr><th>정윤종</th><td>프로토스</td><td>조위기어 MiCO</td><td>레오폴드 FC750R 갈축</td><td>미확인</td><td>미확인</td><td><a href="https://ygosu.com/board/st1/291469">2019 방송 캡처</a></td></tr>
-            <tr><th>도재욱</th><td>프로토스</td><td>로지텍 G100S</td><td>레오폴드 FC750R 갈축</td><td>미확인</td><td>미확인</td><td><a href="https://ygosu.com/board/st1/291469">2019 방송 캡처</a></td></tr>
-            <tr><th>장윤철</th><td>프로토스</td><td>로지텍 G102</td><td>필코 마제스터치2 갈축</td><td>미확인</td><td>미확인</td><td><a href="https://ygosu.com/board/st1/291469">2019 방송 캡처</a></td></tr>
-            <tr><th>임홍규</th><td>저그</td><td>로지텍 G Pro X2 SuperStrike</td><td>AULA F87 Pro</td><td>미확인</td><td>미확인</td><td><a href="https://temppal.kr/player/larva">템빨</a></td></tr>
+            <c:forEach var="player" items="${gearPlayers}">
+                <c:if test="${empty gearPlayer or player.slug eq gearPlayer.slug}">
+                    <c:forEach var="record" items="${player.records}">
+                        <tr data-player="${player.slug}" data-tag="${player.tag}" data-alias="${player.alias}" data-source="${record.sources[0]}">
+                            <th scope="row"><a href="/tools/gear/${player.slug}">${player.name}</a></th>
+                            <td>${player.race}</td>
+                            <td><c:out value="${record.mouse}" default="미확인"/></td>
+                            <td><c:out value="${record.keyboard}" default="미확인"/></td>
+                            <td><c:out value="${record.pad}" default="미확인"/></td>
+                            <td><c:out value="${record.dpi}" default="미확인"/></td>
+                            <td>
+                                <c:forEach var="sourceKey" items="${record.sources}">
+                                    <c:set var="source" value="${gearSources[sourceKey]}"/>
+                                    <a href="<c:out value='${source.forPlayer(player.slug)}'/>" target="_blank" rel="noopener"><c:out value="${source.name}"/> ↗</a>
+                                    <small><c:out value="${source.date}"/></small>
+                                </c:forEach>
+                            </td>
+                        </tr>
+                    </c:forEach>
+                </c:if>
+            </c:forEach>
         </tbody>
     </table>
 </div>
-<div id="gearPopular" class="lab-output"></div>
+<c:if test="${not empty gearPlayer}">
+    <details>
+        <summary>다른 선수 장비 보기</summary>
+        <nav class="lab-row" aria-label="선수별 장비 기록"><c:forEach var="athlete" items="${gearPlayers}">
+            <c:if test="${athlete.slug ne gearPlayer.slug}"><a href="/tools/gear/${athlete.slug}">${athlete.name}</a></c:if>
+        </c:forEach></nav>
+    </details>
+</c:if>
 <details>
     <summary>같은 선수의 장비가 다른 곳에서는 왜 다를까요?</summary>
     <p><a href="https://ygosu.com/reports/?idx=181&amp;m2=person">이영호의 과거 프로필</a>에는 로지텍 미니옵과 삼성 DT-35가 기록돼 있습니다.
     <a href="https://ygosu.com/board/st1/291469">2019년 대회·방송 캡처</a>에서는 조위기어 미코를 확인할 수 있어요. 모델명이 비슷해도 세대·센서·개조 여부에 따라 사용감이 달라집니다.</p>
     <p><a href="https://www.youtube.com/watch?v=KdxMnII2H84">이성은의 마우스 감도·게임 옵션 강의</a> · <a href="/tools/calculators/dpi">DPI 환산</a> · <a href="/keyboard-test">동시 입력 점검</a></p>
 </details>
-<h3>모델과 옵션 찾아보기</h3>
+<h3 id="gearProducts">모델과 옵션 찾아보기</h3>
 <p><strong>이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</strong></p>
 <p class="lab-sub">기존 장비 추천글의 판매 링크입니다. 동일 계열의 다른 색상·세대가 포함되며, 선수의 실물과 같은 옵션인지 구매 전에 확인하세요.</p>
 <div class="lab-row" id="gearLinks">
     <a data-model="z1pro" href="https://link.coupang.com/a/iCuY9N1RFQ" rel="sponsored nofollow noopener" target="_blank">Z1 PRO 화이트 ↗</a>
     <a data-model="dt35" href="https://link.coupang.com/a/iCpL2TTyH6" rel="sponsored nofollow noopener" target="_blank">큐센 SEM-DT35 블랙 ↗</a>
     <a data-model="g102" href="https://link.coupang.com/a/iCpLOlOlk4" rel="sponsored nofollow noopener" target="_blank">G102IC 2세대 ↗</a>
-    <a data-model="fc750r" href="https://link.coupang.com/a/iCvKgpOUW4" rel="sponsored nofollow noopener" target="_blank">FC750RBT PD 갈축 ↗</a>
+    <a data-model="fc750r" data-switch="갈축" href="https://link.coupang.com/a/iCvKgpOUW4" rel="sponsored nofollow noopener" target="_blank">FC750RBT PD 갈축 ↗</a>
     <a data-model="f87pro" href="https://link.coupang.com/a/iCvUyKIwsC" rel="sponsored nofollow noopener" target="_blank">AULA F87 Pro ↗</a>
 </div>
 <p id="noGearLink" hidden>이 조건에 맞는 장비 중 확인된 판매 링크가 없습니다.</p>

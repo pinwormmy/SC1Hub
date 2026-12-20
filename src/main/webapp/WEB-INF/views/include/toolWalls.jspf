@@ -10,11 +10,20 @@
     <label>맵
         <select id="wallMap">
             <c:forEach var="layout" items="${layouts}">
-                <option value="${layout.id}" ${layout.id eq wall.id ? 'selected' : ''}>${layout.name}</option>
+                <option value="${layout.id}" data-positions="${layout.positions}" ${layout.id eq wall.id ? 'selected' : ''}>${layout.name}</option>
             </c:forEach>
         </select>
     </label>
 </div>
+<div class="lab-row wall-actions">
+    <button id="wallSave" aria-pressed="false">배치 저장</button>
+    <button id="wallShare">이 배치 공유</button><span role="status" id="wallStatus"></span>
+</div>
+<details id="wallBookmarks" hidden>
+    <summary>내 배치 <span id="wallSavedCount"></span></summary>
+    <nav id="wallSaved" aria-label="저장한 심시티"></nav>
+    <p class="lab-sub">이 브라우저에만 저장됩니다. 기록은 공유 링크에 들어가지 않아요.</p>
+</details>
 <section id="wallPhotos">
     <h2>${wall.name} 앞마당 · 포지 더블</h2>
     <div class="lab-row" id="wallTimes">
@@ -31,10 +40,35 @@
                     <img src="<c:out value='${photo.src}'/>" alt="${wall.name} ${photo.at} 프로토스 대 저그 앞마당 심시티 · ${photo.hint}" loading="${s.first ? 'eager' : 'lazy'}">
                 </a>
                 <figcaption>${photo.hint}</figcaption>
+                <details class="wall-test">
+                    <summary>저글링 통과 실험 <span></span></summary>
+                    <p class="lab-sub">직접 확인한 결과를 이 브라우저에 기록하세요. 맵 버전과 배치에 따라 달라질 수 있어요.</p>
+                    <div class="lab-grid">
+                        <label>건물만 있을 때
+                            <select data-trial="buildings"><option value="">미확인</option><option value="open">통과</option><option value="closed">차단</option></select>
+                        </label>
+                        <label>질럿을 세웠을 때
+                            <select data-trial="zealot"><option value="">미확인</option><option value="open">통과</option><option value="closed">차단</option></select>
+                        </label>
+                    </div>
+                    <small role="status"></small>
+                </details>
             </figure>
         </c:forEach>
     </div>
-    <p>사진을 누르면 원본이 열립니다. 흰 원은 질럿으로 지킬 자리입니다. 건물만으로 저글링이 막힌다고 가정하지 마세요.</p>
+    <p>사진을 누르면 크게 볼 수 있어요. 흰 원은 질럿으로 지킬 자리입니다. 건물만으로 저글링이 막힌다고 가정하지 마세요.</p>
+    <dialog id="wallViewer" aria-labelledby="wallCaption">
+        <div class="lab-row"><strong id="wallCaption" aria-live="polite"></strong>
+            <button id="wallClose" autofocus>닫기</button></div>
+        <div id="wallViewport" tabindex="0" aria-label="확대 사진"><img id="wallImage" alt=""></div>
+        <p id="wallHint"></p>
+        <div class="lab-row">
+            <button id="wallPrevious">← 이전</button>
+            <button id="wallNext">다음 →</button>
+            <button id="wallZoom" aria-pressed="false">2배 확대</button>
+            <a id="wallOriginal" target="_blank" rel="noopener">원본 ↗</a>
+        </div>
+    </dialog>
     <div class="lab-output">
         <h3>정찰 후 건설 순서</h3>
         <p>8파일런 → 11포지. 9풀이면 13캐논 2개 → 넥서스, 오버풀이면 13넥서스 → 캐논 순으로 준비합니다. 이후 15게이트를 짓습니다.</p>
@@ -48,4 +82,3 @@
     </details>
 </section>
 <section id="wallVideo" hidden></section>
-<div class="lab-row"><button id="wallShare">이 배치 공유</button><span role="status" id="wallStatus"></span></div>

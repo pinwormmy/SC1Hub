@@ -1,0 +1,168 @@
+{
+  "checked": "2026.12.20",
+  "sources": {
+    "broadcast": {"name":"와이고수 · 방송 캡처", "date":"2019.12.28", "url":"https://ygosu.com/board/st1/291469"},
+    "list": {"name":"와이고수 · 장비 목록", "date":"2018.02.21", "url":"https://ygosu.com/board/st/1278481"},
+    "flash": {"name":"와이고수 · 선수 프로필", "date":"과거 프로필", "url":"https://ygosu.com/reports/?idx=181&m2=person"},
+    "bisu": {"name":"와이고수 · 선수 프로필", "date":"과거 프로필", "url":"https://ygosu.com/reports/?idx=224&m2=person"},
+    "temp": {"name":"템빨", "date":"사용일 미상", "url":"https://temppal.kr/player/{id}"},
+    "settings": {"name":"장비인포", "date":"사용일 미상", "url":"https://settingsinfo.com/person/{id}/"},
+    "play": {"name":"기어플레이", "date":"2026.12.13", "url":"https://gearplay.tech/players/{id}"},
+    "playJd": {"name":"기어플레이", "date":"2026.12.03", "url":"https://gearplay.tech/players/jaedong"}
+  },
+  "players": [
+    {
+      "name":"이제동", "tag":"Jaedong", "race":"저그",
+      "note":"자오핀 Z1 Pro와 400 DPI는 두 장비 사이트에 같이 나옵니다. 예전 미니옵과 DT-35 조합은 별도 기록으로 남겼어요.",
+      "records":[
+        {"sources":["playJd","settings"], "mouse":"Zaopin Z1 Pro", "dpi":400},
+        {"sources":["list"], "mouse":"로지텍 Mini Optical", "keyboard":"DT-35"}
+      ]
+    },
+    {
+      "name":"이영호", "tag":"FlaSh", "race":"테란",
+      "note":"800 DPI는 미니옵을 소개한 자료에 실린 수치입니다. Beast Mini Pro의 감도는 확인되지 않았어요. DT-35도 제조사와 색상 기록이 다릅니다.",
+      "records":[
+        {"sources":["temp"], "mouse":"WLMouse Beast Mini Pro", "keyboard":"큐센 DT-35", "pad":"FlaSh Goods"},
+        {"sources":["settings"], "mouse":"로지텍 Mini Optical", "keyboard":"큐센 DT-35", "dpi":800},
+        {"sources":["broadcast"], "mouse":"조위기어 MiCO", "keyboard":"DT-35 블랙"},
+        {"sources":["flash"], "mouse":"로지텍 Mini Optical", "keyboard":"삼성 DT-35 화이트"}
+      ]
+    },
+    {
+      "name":"김택용", "tag":"Bisu", "race":"프로토스",
+      "note":"미니옵 외형을 쓴 개조 마우스 기록도 있습니다. 1050 DPI는 장비인포에 나온 값이며 마우스 외형만 보고 같은 센서라고 판단하기는 어려워요.",
+      "records":[
+        {"sources":["temp"], "mouse":"로지텍 Mini Optical", "keyboard":"CHERRY G80-3000S RGB", "pad":"RAZER Goliathus"},
+        {"sources":["settings"], "mouse":"로지텍 Mini Optical", "keyboard":"큐센 DT-35", "dpi":1050},
+        {"sources":["broadcast"], "mouse":"미니옵 커스텀", "keyboard":"DT-35 화이트"},
+        {"sources":["bisu"], "mouse":"로지텍 Mini Optical", "keyboard":"삼성 DT-35 화이트"}
+      ]
+    },
+    {
+      "name":"김성현", "tag":"Last", "race":"테란", "alias":"알파고",
+      "note":"2019년 방송 정리에는 FKMINI2와 FC750R 갈축이 나옵니다. 2018년 목록의 FK Mini와는 모델 표기가 달라요. DPI와 인게임 감도는 두 자료 모두 미확인입니다.",
+      "records":[
+        {"sources":["broadcast"], "mouse":"FKMINI2", "keyboard":"레오폴드 FC750R 갈축"},
+        {"sources":["list"], "mouse":"FK Mini", "keyboard":"레오폴드 700R"}
+      ]
+    },
+    {
+      "name":"김명운", "tag":"ZerO", "race":"저그",
+      "note":"김성현과 같은 FKMINI2가 보이지만 키보드는 FC900R 적축입니다. 이전 목록에는 미니옵과 마제스터치가 기록돼 있어요.",
+      "records":[
+        {"sources":["broadcast"], "mouse":"FKMINI2", "keyboard":"레오폴드 FC900R 적축"},
+        {"sources":["list"], "mouse":"로지텍 Mini Optical", "keyboard":"필코 마제스터치"}
+      ]
+    },
+    {
+      "name":"이재호", "tag":"Light", "race":"테란",
+      "note":"두 시점 모두 미니옵이 보입니다. 2018년에는 키보드가 여러 개라서 2019년 캡처의 FC750R 갈축을 따로 표시했어요.",
+      "records":[
+        {"sources":["broadcast"], "mouse":"로지텍 Mini Optical", "keyboard":"레오폴드 FC750R 갈축"},
+        {"sources":["list"], "mouse":"로지텍 Mini Optical", "keyboard":"DT-35 · 레오폴드 900R"}
+      ]
+    },
+    {
+      "name":"정윤종", "tag":"Rain", "race":"프로토스",
+      "note":"기어플레이에 따르면 덱 프랑슘에 레오폴드 키캡을 씌운 조합입니다. 키캡만 보고 키보드 모델까지 판단하기 어려운 사례예요.",
+      "records":[
+        {"sources":["play"], "mouse":"조위기어 MiCO KT", "keyboard":"덱 프랑슘 CBL-87XN 저소음 적축", "pad":"BOB 밸런스"},
+        {"sources":["broadcast"], "mouse":"조위기어 MiCO", "keyboard":"레오폴드 FC750R 갈축"}
+      ]
+    },
+    {
+      "name":"도재욱", "tag":"Best", "race":"프로토스",
+      "note":"2019년 방송에서는 G100S와 레오폴드 갈축을 확인할 수 있습니다. 기어플레이에 올라온 오로치 V2와 독거미 조합도 비교해 보세요.",
+      "records":[
+        {"sources":["play"], "mouse":"Razer Orochi V2", "keyboard":"AULA F87 Pro", "pad":"EYEPAD 단패드"},
+        {"sources":["broadcast"], "mouse":"로지텍 G100S", "keyboard":"레오폴드 FC750R 갈축"},
+        {"sources":["list"], "mouse":"로지텍 G100S", "keyboard":"DT-35"}
+      ]
+    },
+    {
+      "name":"장윤철", "tag":"SnOw", "race":"프로토스",
+      "note":"같은 마제스터치 2 텐키리스라도 장비인포에는 흑축, 2019년 방송 정리에는 갈축으로 적혀 있습니다. 스위치까지 구분해서 보세요.",
+      "records":[
+        {"sources":["settings"], "mouse":"로지텍 G PRO X SUPERLIGHT 2c", "keyboard":"필코 마제스터치 2 TKL 흑축"},
+        {"sources":["broadcast"], "mouse":"로지텍 G102", "keyboard":"필코 마제스터치 2 TKL 갈축"},
+        {"sources":["list"], "mouse":"로지텍 G102", "keyboard":"로지텍 G610"}
+      ]
+    },
+    {
+      "name":"임홍규", "tag":"Larva", "race":"저그", "alias":"홍구",
+      "note":"두 장비 사이트 모두 슈퍼스트라이크와 F87 Pro를 기록하고 있습니다. 과거 방송의 미코와 레오폴드 적축은 아래에서 확인할 수 있어요.",
+      "records":[
+        {"sources":["play","temp"], "mouse":"로지텍 G PRO X2 SUPERSTRIKE", "keyboard":"AULA F87 Pro"},
+        {"sources":["broadcast"], "mouse":"조위기어 MiCO", "keyboard":"레오폴드 FC750R 적축"},
+        {"sources":["list"], "mouse":"조위기어 MiCO", "keyboard":"DT-35"}
+      ]
+    },
+    {
+      "name":"송병구", "tag":"Stork", "race":"프로토스",
+      "note":"2019년 방송 기록과 2018년 목록 모두 G Pro를 적었지만 리얼포스의 모델은 다릅니다. 패드는 장비인포에서 별도로 확인했어요.",
+      "records":[
+        {"sources":["broadcast"], "mouse":"로지텍 G Pro", "keyboard":"리얼포스 104U 45g"},
+        {"sources":["settings"], "pad":"Razer Gigantus V2"},
+        {"sources":["list"], "mouse":"로지텍 G Pro", "keyboard":"리얼포스 87U"}
+      ]
+    },
+    {
+      "name":"김민철", "tag":"SoulKey", "race":"저그",
+      "note":"FK Mini 시리즈 중 무선 4세대를 적은 자료입니다. 마제스터치 2는 숫자패드가 빠진 텐키리스 모델이며 하쿠아 갈축으로 기록됐어요.",
+      "records":[
+        {"sources":["play","settings"], "mouse":"콤마텍 FK Mini 4 무선", "keyboard":"필코 마제스터치 2 TKL 갈축", "pad":"Razer Gigantus V2"},
+        {"sources":["list"], "mouse":"로지텍 Mini Optical", "keyboard":"필코 마제스터치"}
+      ]
+    },
+    {
+      "name":"김성대", "tag":"Action", "race":"저그",
+      "note":"방송 정리에는 노란색 씽크웨이 미니옵이 나옵니다. 로지텍 미니옵이나 예전 목록의 FK Mini와는 구분해 두었습니다.",
+      "records":[
+        {"sources":["broadcast"], "mouse":"씽크웨이 미니옵", "keyboard":"레오폴드 FC750R 적축"},
+        {"sources":["list"], "mouse":"FK Mini"}
+      ]
+    },
+    {
+      "name":"박상현", "tag":"Soma", "race":"저그", "alias":"짭제동",
+      "note":"검은색 FKMINI2는 방송 정리에 모델이 명시돼 있습니다. 키보드는 작성자도 모델과 축을 추정한 자료라 미확인으로 두었습니다.",
+      "records":[{"sources":["broadcast"], "mouse":"FKMINI2"}]
+    },
+    {
+      "name":"변현제", "tag":"Mini", "race":"프로토스",
+      "note":"2019년 사진에는 흰색 DT-35가 보입니다. 마우스 모델은 사진 설명에서 확정하지 않아 G9X가 명시된 2018년 목록을 따로 실었습니다.",
+      "records":[
+        {"sources":["broadcast"], "keyboard":"DT-35 화이트"},
+        {"sources":["list"], "mouse":"로지텍 G9X", "keyboard":"DT-35"}
+      ]
+    },
+    {
+      "name":"민찬기", "tag":"Sea.Ruby", "race":"테란",
+      "note":"방송 캡처에서 확인한 키보드는 더키 제로 3087의 민트색 텐키리스입니다. 마우스는 자료 작성자도 모델명을 찾고 있어 공란으로 남겼어요.",
+      "records":[{"sources":["broadcast"], "keyboard":"더키 제로 3087 TKL 갈축"}]
+    },
+    {
+      "name":"조기석", "tag":"Sharp", "race":"테란",
+      "note":"두 시점 모두 DT-35를 기록했어요. 2019년의 노란색 씽크웨이와 2018년의 로지텍은 같은 미니옵이라는 이름으로 불려도 구별해서 보세요.",
+      "records":[
+        {"sources":["broadcast"], "mouse":"씽크웨이 미니옵", "keyboard":"DT-35 화이트"},
+        {"sources":["list"], "mouse":"로지텍 Mini Optical", "keyboard":"DT-35"}
+      ]
+    },
+    {
+      "name":"염보성", "tag":"Sea", "race":"테란",
+      "note":"2018년 정리에서 마우스는 미니옵, 키보드는 제닉스 테소로 콜라다로 분류됐습니다. 축과 패드 모델은 해당 목록에서 확인되지 않아요.",
+      "records":[{"sources":["list"], "mouse":"로지텍 Mini Optical", "keyboard":"제닉스 테소로 콜라다"}]
+    },
+    {
+      "name":"조일장", "tag":"herO", "race":"저그",
+      "note":"2018년 자료에서는 변현제와 같은 G9X 사용 기록이 있습니다. 레오폴드 키보드는 750R까지만 확인되며 축은 알 수 없어요.",
+      "records":[{"sources":["list"], "mouse":"로지텍 G9X", "keyboard":"레오폴드 750R"}]
+    },
+    {
+      "name":"김정우", "tag":"effOrt", "race":"저그",
+      "note":"2018년 목록의 미니옵과 DT-35 조합입니다. 당시 이제동과 같은 모델명으로 기록됐지만 제조사나 개조 여부까지 같다고 보기는 어려워요.",
+      "records":[{"sources":["list"], "mouse":"로지텍 Mini Optical", "keyboard":"DT-35"}]
+    }
+  ]
+}

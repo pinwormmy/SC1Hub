@@ -5,6 +5,7 @@ import com.sc1hub.board.dto.BoardListDTO;
 import com.sc1hub.board.service.BoardService;
 import com.sc1hub.tools.ToolCatalog;
 import com.sc1hub.tools.ToolTopics;
+import com.sc1hub.tools.service.GearCatalog;
 import com.sc1hub.tools.service.WallCatalog;
 import org.junit.jupiter.api.Test;
 
@@ -61,6 +62,9 @@ class SeoSitemapServiceTest {
         }
         for (var layout : WallCatalog.maps()) {
             assertTrue(first.contains("<loc>https://sc1hub.com/tools/wall-in/" + layout.id() + "</loc>"));
+        }
+        for (var player : GearCatalog.players()) {
+            assertTrue(first.contains("<loc>https://sc1hub.com/tools/gear/" + player.getSlug() + "</loc>"));
         }
         assertFalse(first.contains("/login"));
         assertTrue(first == second);

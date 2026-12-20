@@ -39,6 +39,18 @@ public class QuizController {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(quiz.leaders());
     }
 
+    @GetMapping("/practice")
+    public ResponseEntity<List<QuizService.Prompt>> practice() {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(quiz.practice());
+    }
+
+    @PostMapping("/practice/check")
+    public ResponseEntity<?> checkPractice(@RequestBody Answer answer) {
+        if (!answer.valid(false)) return invalid();
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(
+                quiz.checkPractice(answer.day(), answer.choice().intValue()));
+    }
+
     @PostMapping("/answer")
     public ResponseEntity<?> answer(@RequestBody Answer answer,
                                     @SessionAttribute(name = "member", required = false) MemberDTO member) {
