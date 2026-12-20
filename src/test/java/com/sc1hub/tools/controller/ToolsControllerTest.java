@@ -83,6 +83,14 @@ class ToolsControllerTest {
         assertEquals("/tools/wall-in", ToolCatalog.forPost("pvszboard", 5).href());
         assertEquals("/tools/wall-in#race=t", ToolCatalog.forPost("tvszboard", 6).href());
         assertEquals("/tools/gear", ToolCatalog.forPost("tipboard", 11).href());
+        assertEquals("/tools/gear", ToolCatalog.forPost("tipboard", 94).href());
+        assertEquals("/tools/wall-in", ToolCatalog.forPost("tipboard", 24).href());
+        assertEquals("/tools/wall-in", ToolCatalog.forPost("tipboard", 25).href());
+        assertEquals("/tools/replay", ToolCatalog.forPost("tipboard", 85).href());
+        for (int postNum : new int[]{86, 89, 90, 91}) {
+            assertEquals("/skill-test", ToolCatalog.forPost("tipboard", postNum).href());
+        }
+        assertEquals("/keyboard-test", ToolCatalog.forPost("tipboard", 92).href());
         assertEquals("/tools/calculators/workers", ToolCatalog.forPost("tipboard", 98).href());
         assertEquals("/tools/asl", ToolCatalog.forPost("tipboard", 99).href());
         assertNull(ToolCatalog.forPost("funboard", 99));

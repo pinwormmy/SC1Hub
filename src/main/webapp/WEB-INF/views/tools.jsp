@@ -92,6 +92,9 @@
                     <script src="/js/tools/${tool.slug}.js?v=${applicationScope.assetVersion}" defer></script>
                 </c:otherwise>
             </c:choose>
+            <c:if test="${localOnlyTool ne true}">
+                <%@include file="./include/coupangDynamicAd.jspf" %>
+            </c:if>
         </main>
     </div>
 </div>

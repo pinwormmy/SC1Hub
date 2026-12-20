@@ -283,6 +283,20 @@ class BoardControllerTest {
     }
 
     @Test
+    void readPost_redirectsToBoardListWhenPostNumIsMissingOrInvalid() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/boards/tipboard/readPost");
+        when(boardService.getKoreanTitle("tipboard")).thenReturn("꿀팁보급고");
+
+        assertEquals("redirect:/boards/tipboard",
+                boardController.readPost("tipBoard", null, new ExtendedModelMap(), request));
+        assertEquals("redirect:/boards/tipboard",
+                boardController.readPost("tipBoard", 0, new ExtendedModelMap(), request));
+
+        verify(boardService, never()).readPost(anyString(), anyInt());
+        verify(boardService, never()).increaseViewCount(anyString(), anyInt(), anyString());
+    }
+
+    @Test
     void readPost_returnsRealNotFoundBeforeUpdatingViews() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/boards/tipboard/readPost");
         when(boardService.getKoreanTitle("tipboard")).thenReturn("꿀팁보급고");

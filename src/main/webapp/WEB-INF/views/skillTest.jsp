@@ -80,6 +80,7 @@
             <section id="stStage" hidden></section>
             <section id="stPractice" aria-label="자율 연습" hidden></section>
             <p id="stNote">PC와 모바일에서 로그인 없이 참여할 수 있습니다. 결과는 SC1Hub 자체 기준이며 실제 래더 등급과 다릅니다.</p>
+            <%@include file="./include/coupangDynamicAd.jspf" %>
         </main>
     </div>
 </div>

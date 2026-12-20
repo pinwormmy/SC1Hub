@@ -38,7 +38,7 @@ test('first commands ignore workers, repeated orders and landing, and use displa
     assert.equal(clock(null), '기록 없음');
 });
 
-test('all nine build plans use existing steps and only explicit comparable checkpoints', () => {
+test('all build plans use existing steps and only explicit comparable checkpoints', () => {
     const byId = {};
     const timed = [];
     for (const build of builds) {
@@ -52,6 +52,7 @@ test('all nine build plans use existing steps and only explicit comparable check
     assert.equal(timed.length, 7);
     assert.equal(byId['pvt-23nexus'].find(step => step.unit === 154).offset, '45초 후');
     assert.equal(byId['pvt-23nexus'].find(step => step.unit === 156).event.at, 47.4);
+    assert.deepEqual(byId['zvz-9lair'].map(s => s.unit), [142, 149, 42, 37, 132]);
     assert.deepEqual(byId['pvz-forge-double-vs-9pool'].map(s => s.unit), [156, 166, 162, 154, 160]);
     assert.deepEqual(byId['pvz-forge-double-vs-overpool'].map(s => s.unit), [156, 166, 154, 162, 160]);
     assert.equal(byId['tvt-standard'].find(s => s.unit === 106).offset, '');

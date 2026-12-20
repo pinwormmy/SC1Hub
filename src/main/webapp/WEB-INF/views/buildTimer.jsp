@@ -194,6 +194,7 @@
                         </c:forEach>
                     </div>
                 </section>
+                <%@include file="./include/coupangDynamicAd.jspf" %>
             </main>
         </div>
     </div>

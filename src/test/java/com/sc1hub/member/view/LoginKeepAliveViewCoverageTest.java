@@ -221,6 +221,20 @@ class LoginKeepAliveViewCoverageTest {
     }
 
     @Test
+    void toolsViewGuardsCoupangAdAgainstLocalOnlyTools() throws IOException {
+        String source = new String(
+                Files.readAllBytes(VIEW_ROOT.resolve("tools.jsp")),
+                StandardCharsets.UTF_8);
+
+        assertTrue(source.contains("<c:if test=\"${localOnlyTool ne true}\">"));
+        assertTrue(source.contains("<%@include file=\"./include/coupangDynamicAd.jspf\" %>"));
+        int guardStart = source.indexOf("<c:if test=\"${localOnlyTool ne true}\">");
+        int adIndex = source.indexOf("<%@include file=\"./include/coupangDynamicAd.jspf\" %>");
+        int guardEnd = source.indexOf("</c:if>", adIndex);
+        assertTrue(guardStart >= 0 && guardStart < adIndex && adIndex < guardEnd);
+    }
+
+    @Test
     void sharedUiAvoidsContinuousPaintAndSyntheticGlobalResizeWork() throws IOException {
         String styleSource = new String(
                 Files.readAllBytes(Paths.get("src/main/resources/static/css/style.css")),

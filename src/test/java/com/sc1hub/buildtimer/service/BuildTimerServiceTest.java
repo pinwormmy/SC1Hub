@@ -27,10 +27,12 @@ class BuildTimerServiceTest {
         assertFalse(builds.isEmpty());
 
         Set<String> ids = new HashSet<>();
+        Set<String> coveredMatchups = new HashSet<>();
         for (BuildTimerBuildDTO build : builds) {
             assertTrue(ids.add(build.getId()), "중복 id: " + build.getId());
             assertTrue(Set.of("terran", "zerg", "protoss").contains(build.getRace()), build.getId());
             assertTrue(MATCHUPS.contains(build.getMatchup()), build.getId());
+            coveredMatchups.add(build.getMatchup());
             assertNotBlank(build.getName(), build.getId());
             assertNotBlank(build.getSummary(), build.getId());
             assertNotBlank(build.getSourceTitle(), build.getId());
@@ -41,6 +43,7 @@ class BuildTimerServiceTest {
                 assertNotBlank(step.getAction(), build.getId());
             }
         }
+        assertEquals(MATCHUPS, coveredMatchups);
     }
 
     @Test
@@ -88,6 +91,10 @@ class BuildTimerServiceTest {
 
         List<BuildTimerBuildDTO> multiMatches = service.findByPost("pvszboard", 5);
         assertEquals(2, multiMatches.size());
+
+        List<BuildTimerBuildDTO> zvzMatches = service.findByPost("zvszboard", 6);
+        assertEquals(1, zvzMatches.size());
+        assertEquals("zvz-9lair", zvzMatches.get(0).getId());
 
         assertTrue(service.findByPost("tipboard", 9999).isEmpty());
         assertTrue(service.findByPost("tipboard", 0).isEmpty());

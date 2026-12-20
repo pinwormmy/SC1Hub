@@ -15,7 +15,11 @@ public final class ToolCatalog {
             return switch (post) {
                 case 4 -> new Link("/tools/calculators/time", "건물과 유닛 완성 시간 계산");
                 case 16, 17, 18, 19, 20, 21, 22 -> new Link("/tools/calculators/hits", "유닛별 공격 횟수 계산");
-                case 11, 87 -> new Link("/tools/gear", "선수별 마우스와 키보드 비교");
+                case 11, 87, 94 -> new Link("/tools/gear", "선수별 마우스와 키보드 비교");
+                case 24, 25 -> new Link("/tools/wall-in", "맵별·위치별 심시티 사진 보기");
+                case 85 -> new Link("/tools/replay", "내 리플레이(.rep) 바로 분석해 보기");
+                case 86, 89, 90, 91 -> new Link("/skill-test", "스타 실력 테스트로 내 실력 확인하기");
+                case 92 -> new Link("/keyboard-test", "내 키보드 동시 입력·키 씹힘 점검하기");
                 case 98 -> new Link("/tools/calculators/workers", "내 기지에 필요한 일꾼 계산");
                 case 99 -> new Link("/tools/asl", "ASL 응원 투표와 승부 예측");
                 default -> null;

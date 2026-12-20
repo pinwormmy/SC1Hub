@@ -154,6 +154,25 @@
     "checkpoints": []
   },
   {
+    "id": "zvz-9lair",
+    "race": "zerg",
+    "matchup": "저저전",
+    "name": "9레어",
+    "summary": "9스포닝 풀에서 첫 가스로 레어를 빨리 올려 공격과 공중 주도권을 함께 잡는 저저전 출발.",
+    "sourceTitle": "공격적이면서 안정적인 9레어 빌드",
+    "sourceUrl": "/boards/zvszboard/readPost?postNum=6",
+    "note": "가스는 미네랄 100 때 짓고, 완성 직후 드론 3기를 붙인다. 저글링 발업은 레어 이후 상대 체제를 보고 필요할 때 찍는다.",
+    "steps": [
+      {"supply": "9", "action": "스포닝 풀"},
+      {"supply": "9", "action": "가스"},
+      {"supply": "8", "action": "오버로드"},
+      {"supply": "9", "action": "저글링 6마리"},
+      {"supply": "12", "action": "저글링 2마리 추가"},
+      {"supply": "13", "action": "레어"}
+    ],
+    "checkpoints": []
+  },
+  {
     "id": "pvt-23nexus",
     "race": "protoss",
     "matchup": "프테전",

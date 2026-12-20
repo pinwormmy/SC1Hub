@@ -150,11 +150,14 @@ public class BoardController {
     }
 
     @GetMapping("/{boardTitle}/readPost")
-    public String readPost(@PathVariable String boardTitle, @RequestParam int postNum,
+    public String readPost(@PathVariable String boardTitle, @RequestParam(required = false) Integer postNum,
                            Model model, HttpServletRequest request) throws Exception {
         boardTitle = normalizeBoardTitle(boardTitle);
         String koreanTitle = boardService.getKoreanTitle(boardTitle);
         requireBoard(koreanTitle);
+        if (postNum == null || postNum <= 0) {
+            return "redirect:/boards/" + boardTitle;
+        }
         BoardDTO post = boardService.readPost(boardTitle, postNum);
         if (post == null) {
             throw new ResourceNotFoundException("존재하지 않는 게시글입니다.");
