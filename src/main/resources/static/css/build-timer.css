@@ -2,11 +2,7 @@
 .sc-bt { display: grid; gap: 16px; max-width: 960px; margin: 0 auto 32px; }
 .sc-bt-intro h1 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 24px; font-weight: 600; margin: 0 0 6px; }
 .sc-bt-intro p { margin: 0; color: var(--sc-text-dim); font-size: 14px; }
-.sc-bt-intro .sc-bt-beta-note { margin-top: 6px; font-size: 13px; color: var(--sc-text-dim); }
-.sc-bt-beta {
-    display: inline-flex; align-items: center; padding: 2px 8px; font-family: var(--sc-font-mono); font-size: 12px; font-weight: 600; line-height: 1.4;
-    color: var(--sc-attention); background: var(--sc-attention-subtle); border: 1px solid var(--sc-attention); border-radius: var(--sc-radius-sm);
-}
+.sc-bt-intro .sc-bt-feedback-note { margin-top: 6px; font-size: 13px; color: var(--sc-text-dim); }
 .sc-bt kbd {
     display: inline-block; min-width: 20px; padding: 0 5px; margin: 0 2px; font-size: 11px; line-height: 18px; text-align: center;
     color: var(--sc-text); background: var(--sc-bg-panel); border: 1px solid var(--sc-line); border-bottom-width: 2px; border-radius: var(--sc-radius-sm);

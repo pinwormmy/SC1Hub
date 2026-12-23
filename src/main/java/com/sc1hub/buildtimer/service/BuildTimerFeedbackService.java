@@ -13,7 +13,7 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * 빌드 타이머 (beta) 사용자 피드백 검증·저장 및 관리자 조회/상태 관리 서비스.
+ * 빌드 타이머 사용자 피드백 검증·저장 및 관리자 조회/상태 관리 서비스.
  */
 @Service
 public class BuildTimerFeedbackService {

@@ -79,11 +79,11 @@ class LoginKeepAliveViewCoverageTest {
         assertTrue(headSource.contains("scriptEl.async = true"));
         assertTrue(headSource.contains("scriptEl.crossOrigin = 'anonymous'"));
         assertTrue(headSource.contains("window.addEventListener('load', scheduleAdsense, { once: true })"));
-        assertTrue(headSource.contains("requestIdleCallback(loadAdsense, { timeout: 2000 })"));
-        assertTrue(headSource.contains("window.setTimeout(loadAdsense, 2000)"));
-        // 광고 스크립트는 화면에 보인 뒤 최소 1.5초가 지나야 붙고, 브라우저 자체 프리렌더 문서에서는
+        assertTrue(headSource.contains("requestIdleCallback(loadAdsense, { timeout: 800 })"));
+        assertTrue(headSource.contains("window.setTimeout(loadAdsense, 800)"));
+        // 광고 스크립트는 화면에 보인 뒤 최소 0.4초가 지나야 붙고, 브라우저 자체 프리렌더 문서에서는
         // 활성화(prerenderingchange) 전에는 요청하지 않는다.
-        assertTrue(headSource.contains("ADSENSE_SETTLE_MS = 1500"));
+        assertTrue(headSource.contains("ADSENSE_SETTLE_MS = 400"));
         assertTrue(headSource.contains("Math.max(0, ADSENSE_SETTLE_MS - elapsedSinceShown())"));
         assertTrue(headSource.contains("navigationEntry.activationStart"));
         assertTrue(headSource.contains("if (document.prerendering) {"));
@@ -232,6 +232,27 @@ class LoginKeepAliveViewCoverageTest {
         int adIndex = source.indexOf("<%@include file=\"./include/coupangDynamicAd.jspf\" %>");
         int guardEnd = source.indexOf("</c:if>", adIndex);
         assertTrue(guardStart >= 0 && guardStart < adIndex && adIndex < guardEnd);
+    }
+
+    @Test
+    void postAdsenseUnitStaysDisabledUntilConfiguredAndRespectsLocalOnlyTools() throws IOException {
+        String readPostSource = new String(
+                Files.readAllBytes(VIEW_ROOT.resolve("include/readPostContent.jspf")),
+                StandardCharsets.UTF_8);
+        String unitSource = new String(
+                Files.readAllBytes(VIEW_ROOT.resolve("include/adsensePostUnit.jspf")),
+                StandardCharsets.UTF_8);
+
+        int relatedIndex = readPostSource.indexOf("class=\"sc-related-posts\"");
+        int unitIncludeIndex = readPostSource.indexOf("<%@include file=\"./adsensePostUnit.jspf\" %>");
+        int commentsIndex = readPostSource.indexOf("<div id=\"comments\">");
+        assertTrue(relatedIndex >= 0 && relatedIndex < unitIncludeIndex && unitIncludeIndex < commentsIndex);
+
+        assertTrue(unitSource.contains("${not empty applicationScope.adsensePostSlotId and localOnlyTool ne true}"));
+        assertTrue(unitSource.contains("data-ad-client=\"ca-pub-9442860103048802\""));
+        assertTrue(unitSource.contains("data-ad-slot=\"<c:out value='${applicationScope.adsensePostSlotId}'/>\""));
+        assertTrue(unitSource.contains("IntersectionObserver"));
+        assertTrue(unitSource.contains("(window.adsbygoogle = window.adsbygoogle || []).push({})"));
     }
 
     @Test

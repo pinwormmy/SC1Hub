@@ -24,7 +24,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * 빌드 타이머 (beta) 사용자 피드백 공개 API.
+ * 빌드 타이머 사용자 피드백 공개 API.
  */
 @RestController
 @RequestMapping("/api/build-timer")

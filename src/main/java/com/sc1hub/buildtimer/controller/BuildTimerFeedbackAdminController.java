@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 관리자 전용 빌드 타이머 (beta) 피드백 조회·상태 변경·삭제 API.
+ * 관리자 전용 빌드 타이머 피드백 조회·상태 변경·삭제 API.
  * {@code /api/admin/**} 는 AdminInterceptor 가 보호한다.
  */
 @RestController

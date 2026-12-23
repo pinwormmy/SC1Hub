@@ -1,0 +1,50 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib uri="jakarta.tags.core" prefix="c"%>
+<%--
+    애드센스 게시글 하단 수동 반응형 디스플레이 슬롯.
+    application-online.properties 등에 sc1hub.adsense.postSlotId=<숫자 슬롯 ID>를 설정하면 활성화되며,
+    비어 있는 동안에는 마크업과 스크립트를 렌더링하지 않는다.
+--%>
+<c:if test="${not empty applicationScope.adsensePostSlotId and localOnlyTool ne true}">
+<div class="sc-adsense-unit" aria-label="광고">
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-9442860103048802"
+         data-ad-slot="<c:out value='${applicationScope.adsensePostSlotId}'/>"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+</div>
+<script>
+    (function() {
+        var slotContainer = document.currentScript.previousElementSibling;
+        var insEl = slotContainer ? slotContainer.querySelector('ins.adsbygoogle') : null;
+        if (!insEl || insEl.dataset.scAdPushed === '1') {
+            return;
+        }
+        var pushed = false;
+        var pushSlot = function() {
+            if (pushed || !insEl.isConnected) {
+                return;
+            }
+            pushed = true;
+            insEl.dataset.scAdPushed = '1';
+            try {
+                (window.adsbygoogle = window.adsbygoogle || []).push({});
+            } catch (e) {
+                // 광고 차단기 등으로 인한 예외는 무시
+            }
+        };
+        if ('IntersectionObserver' in window) {
+            var observer = new IntersectionObserver(function(entries) {
+                if (entries.some(function(entry) { return entry.isIntersecting; })) {
+                    observer.disconnect();
+                    pushSlot();
+                }
+            }, { rootMargin: '300px 0px' });
+            observer.observe(slotContainer);
+        } else {
+            pushSlot();
+        }
+    })();
+</script>
+</c:if>

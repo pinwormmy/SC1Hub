@@ -498,7 +498,7 @@
                     <div class="admin-card admin-card--bt-feedback">
                         <div class="admin-card-header">
                             <div>
-                                <h2 class="admin-card-title">빌드 타이머 (beta) 피드백</h2>
+                                <h2 class="admin-card-title">빌드 타이머 피드백</h2>
                                 <p class="admin-card-subtitle" id="adminBtFeedbackSummary">불러오는 중…</p>
                             </div>
                             <div class="admin-actions">

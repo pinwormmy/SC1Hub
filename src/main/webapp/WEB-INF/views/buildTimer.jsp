@@ -13,9 +13,9 @@
         <div class="container">
             <main class="sc-bt">
                 <div class="sc-bt-intro">
-                    <h1>빌드오더 연습 타이머 <span class="sc-bt-beta">(beta)</span></h1>
+                    <h1>빌드오더 연습 타이머</h1>
                     <p>게임 시작과 함께 타이머를 켜고, 한 단계를 끝낼 때마다 <kbd>Space</kbd>나 <strong>다음 단계</strong>를 누르세요. 다음 할 일을 읽어 주고, 원글에 시간이 적힌 체크포인트는 미리 알려 줍니다.</p>
-                    <p class="sc-bt-beta-note">현재 베타 버전으로 운영 중입니다. 타이밍 오차, 빌드 추가 요청, 불편한 점이 있으면 <a href="#scBtFeedback">피드백 보내기</a>로 바로 알려 주세요.</p>
+                    <p class="sc-bt-feedback-note">타이밍 오차, 빌드 추가 요청, 불편한 점이 있으면 <a href="#scBtFeedback">피드백 보내기</a>로 바로 알려 주세요.</p>
                 </div>
 
                 <section class="sc-bt-panel" aria-labelledby="scBtControlsTitle">
@@ -120,7 +120,7 @@
 
                 <section id="scBtFeedback" class="sc-bt-panel sc-bt-feedback" aria-labelledby="scBtFeedbackTitle">
                     <div class="sc-bt-panel__header">
-                        <h2 id="scBtFeedbackTitle">베타 피드백 보내기</h2>
+                        <h2 id="scBtFeedbackTitle">피드백 · 빌드 추가 요청</h2>
                         <span class="sc-bt-hint">로그인 없이 전송 가능</span>
                     </div>
                     <div class="sc-bt-panel__body">
